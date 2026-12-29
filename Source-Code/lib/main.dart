@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
-import 'screens/home_shell.dart';
+import 'screens/welcome_screen.dart';
 
 void main() {
   runApp(const CompareXApp());
@@ -18,7 +18,7 @@ class CompareXApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
-      home: const HomeShell(),
+      home: const WelcomeScreen(),
     );
   }
 }

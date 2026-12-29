@@ -9,6 +9,62 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- WELCOME SCREEN -->
+  <section id="welcomeScreen" class="welcome-screen" aria-label="Welcome to CompareX">
+    <div class="welcome-card">
+      <div class="welcome-badge">🏛️ Citizen Digital Guide</div>
+
+      <!-- Simple Government Scheme Comparison Illustration (Inline SVG) -->
+      <div class="welcome-illustration" aria-hidden="true">
+        <svg viewBox="0 0 320 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="304" height="174" rx="22" fill="#E1EFE6" stroke="#C6DFCE" stroke-width="1.5"/>
+          <!-- Civic Icon Header -->
+          <rect x="134" y="22" width="52" height="44" rx="14" fill="#14532D"/>
+          <path d="M160 32L145 40H175L160 32Z" fill="#FFFFFF"/>
+          <rect x="148" y="42" width="4" height="11" rx="1" fill="#FFFFFF"/>
+          <rect x="158" y="42" width="4" height="11" rx="1" fill="#FFFFFF"/>
+          <rect x="168" y="42" width="4" height="11" rx="1" fill="#FFFFFF"/>
+          <rect x="144" y="54" width="32" height="3" rx="1.5" fill="#FFFFFF"/>
+          <!-- Left Scheme Card (Recommended) -->
+          <rect x="26" y="82" width="118" height="82" rx="14" fill="#FFFFFF" stroke="#14532D" stroke-width="2"/>
+          <text x="38" y="103" fill="#14532D" font-size="11" font-weight="700" font-family="sans-serif">Scheme A</text>
+          <circle cx="128" cy="99" r="7" fill="#14532D"/>
+          <path d="M124.5 99L127 101.5L131.5 96.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="38" y="114" width="84" height="7" rx="3.5" fill="#CFE5D6"/>
+          <rect x="38" y="127" width="60" height="7" rx="3.5" fill="#CFE5D6"/>
+          <rect x="38" y="141" width="52" height="15" rx="7.5" fill="#E1EFE6"/>
+          <text x="47" y="152" fill="#14532D" font-size="8.5" font-weight="700" font-family="sans-serif">Best Fit</text>
+          <!-- Right Scheme Card -->
+          <rect x="176" y="82" width="118" height="82" rx="14" fill="#FFFFFF" stroke="#C6DFCE" stroke-width="1.5"/>
+          <text x="188" y="103" fill="#476053" font-size="11" font-weight="700" font-family="sans-serif">Scheme B</text>
+          <circle cx="278" cy="99" r="7" stroke="#A7C2B1" stroke-width="1.6"/>
+          <rect x="188" y="114" width="76" height="7" rx="3.5" fill="#E5EFE8"/>
+          <rect x="188" y="127" width="54" height="7" rx="3.5" fill="#E5EFE8"/>
+          <rect x="188" y="141" width="54" height="15" rx="7.5" fill="#F0F5F2"/>
+          <text x="197" y="152" fill="#476053" font-size="8.5" font-weight="600" font-family="sans-serif">Compare</text>
+          <!-- Center Compare Badge -->
+          <circle cx="160" cy="123" r="18" fill="#14532D" stroke="#FFFFFF" stroke-width="3"/>
+          <path d="M153 119H167M167 119L163.5 115.5M167 119L163.5 122.5M167 127H153M153 127L156.5 123.5M153 127L156.5 130.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 class="welcome-title">CompareX</h1>
+      <p class="welcome-desc">
+        A simple guide to compare government schemes side-by-side, check your eligibility,
+        and follow clear next steps — all in one place.
+      </p>
+
+      <div class="welcome-chips">
+        <span>⚖️ Side-by-Side</span>
+        <span>✅ Eligibility Check</span>
+        <span>📋 Next Steps</span>
+      </div>
+
+      <button class="btn btn-primary welcome-cta" id="getStartedBtn">Get Started →</button>
+      <p class="welcome-footnote">Free • Easy to understand • No login required</p>
+    </div>
+  </section>
+
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">

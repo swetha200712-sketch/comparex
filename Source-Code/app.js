@@ -795,6 +795,15 @@
     if (e.key === "Escape") closeModal();
   });
 
+  // Welcome Screen handling
+  const welcomeScreen = document.getElementById("welcomeScreen");
+  const getStartedBtn = document.getElementById("getStartedBtn");
+  if (welcomeScreen && getStartedBtn) {
+    getStartedBtn.addEventListener("click", () => {
+      welcomeScreen.classList.add("hidden");
+    });
+  }
+
   // Boot
   applyTheme();
   syncProfileInputs();
