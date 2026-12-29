@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5b3f428] - 2026-12-29 10:41:00 IST
+
+- **Progression**: `4c4ca63` --> `5251c1a` --> `5b3f428`
+- **Old Commit Hash**: `4c4ca63`
+- **New Commit Hash**: `5b3f428`
+- **Timestamp (IST)**: `2026-12-29 10:41:00 IST`
+- **Commit Message**: `feat(welcome): add CompareX welcome screen with illustration`
+
+### Progression Summary
+Created `WelcomeScreen` in Flutter (`Source-Code/lib/screens/welcome_screen.dart`) with the CompareX title, short citizen-friendly description, highlight chips, custom vector-style government scheme comparison illustration, and Get Started button navigating to `HomeShell`.
+Updated `main.dart` to launch on `WelcomeScreen` and updated `test/widget_test.dart` to verify both the welcome screen and navigation into the home shell tabs.
+Added a matching full-screen Welcome Screen with an inline SVG comparison illustration and Get Started button to the web preview (`index.html`, `styles.css`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [4c4ca63] - 2026-12-29 10:38:00 IST
 
 - **Progression**: `dd1034f` --> `5314a46` --> `4c4ca63`
