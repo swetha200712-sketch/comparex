@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4cb6873] - 2026-12-29 13:30:30 IST
+
+- **Progression**: `80c802b` --> `e2d7b27` --> `4cb6873`
+- **Old Commit Hash**: `80c802b`
+- **New Commit Hash**: `4cb6873`
+- **Timestamp (IST)**: `2026-12-29 13:30:30 IST`
+- **Commit Message**: `feat(profile): add edit mode with Save Changes, Cancel, and validation`
+
+### Progression Summary
+Rebuilt `ProfileScreen` (`profile_screen.dart`) with separate View and Edit modes, featuring an **Edit** button, validated form fields, **Cancel** (discards edits and restores existing profile), and **Save Changes** (saves only after all mandatory validations pass).
+Updated the web preview profile form (`index.html`, `app.js`) to stop auto-overwriting on input and instead use explicit **Cancel** and **Save Changes** buttons that preserve the existing saved profile until validated changes are saved.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [80c802b] - 2026-12-29 13:29:00 IST
 
 - **Progression**: `82f0108` --> `2dabbb9` --> `80c802b`
