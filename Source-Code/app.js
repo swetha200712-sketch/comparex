@@ -1122,7 +1122,18 @@
     return valid;
   }
 
-  profileForm.addEventListener("input", readProfileForm);
+  const cancelProfileBtn = document.getElementById("cancelProfileBtn");
+  if (cancelProfileBtn) {
+    cancelProfileBtn.addEventListener("click", () => {
+      syncProfileInputs();
+      ["inputName", "inputAge", "inputIncome", "inputDistrict", "inputFamilySize"].forEach((id) =>
+        setFieldError(id, "")
+      );
+      showToast("Changes cancelled. Existing profile preserved.");
+    });
+  }
+
+  // Only overwrite existing saved profile when Save Changes passes validation.
   profileForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!validateProfileForm()) {
@@ -1130,7 +1141,7 @@
       return;
     }
     readProfileForm();
-    showToast("Profile updated successfully");
+    showToast("Profile changes saved successfully");
   });
 
   document.getElementById("resetProfileBtn").addEventListener("click", () => {
