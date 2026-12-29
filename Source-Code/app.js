@@ -381,29 +381,57 @@
       return;
     }
 
-    // Recommend best fit among compared schemes
-    const scored = selected.map((s) => {
-      const elig = evaluateEligibility(s, state.profile);
-      const calc = s.calculateBenefit(state.profile);
-      return { scheme: s, elig, calc, combined: elig.score + Math.min(30, calc.numericAnnual / 2000) };
-    });
-    scored.sort((a, b) => b.combined - a.combined);
-    const best = scored[0];
+    // Factual comparison results summary (no unsupported recommendations)
+    const evaluated = selected.map((s) => ({
+      scheme: s,
+      elig: evaluateEligibility(s, state.profile),
+      calc: s.calculateBenefit(state.profile)
+    }));
+    const matched = evaluated.filter((e) => e.elig.status === "eligible");
+    const verify = evaluated.filter((e) => e.elig.status === "partial");
+    const notMatched = evaluated.filter((e) => e.elig.status === "ineligible");
+
+    const diffBullets = [];
+    if (new Set(evaluated.map((e) => e.calc.primaryValue)).size > 1) {
+      diffBullets.push(
+        `<strong>Financial Assistance:</strong> ${evaluated.map((e) => `${e.scheme.shortName} (${e.calc.primaryValue})`).join(" vs ")}`
+      );
+    }
+    if (new Set(evaluated.map((e) => e.elig.label)).size > 1) {
+      diffBullets.push(
+        `<strong>Eligibility Status:</strong> ${evaluated.map((e) => `${e.scheme.shortName} (${e.elig.label})`).join(" vs ")}`
+      );
+    }
+    if (new Set(evaluated.map((e) => e.scheme.documents.length)).size > 1) {
+      diffBullets.push(
+        `<strong>Required Documents:</strong> ${evaluated.map((e) => `${e.scheme.shortName} (${e.scheme.documents.length} docs)`).join(" vs ")}`
+      );
+    }
 
     winnerEl.innerHTML = `
-      <div class="winner-banner">
-        <div>
-          <strong>Recommended Best Fit (based on your profile):</strong> ${best.scheme.name}
-          <div style="font-size:0.84rem; color:var(--text-muted);">
-            Status: ${best.elig.label} • Est. benefit: ${best.calc.primaryValue} • ${best.scheme.documents.length} required documents
-          </div>
+      <div class="panel-card">
+        <h3 style="margin:0 0 10px;">Comparison Results</h3>
+        <div style="font-size:0.86rem; display:grid; gap:5px; margin-bottom:10px;">
+          <div>✅ <strong>Eligible (matches your details):</strong> ${matched.length ? matched.map((e) => e.scheme.shortName).join(", ") : "None"}</div>
+          <div>⚠️ <strong>Needs Verification:</strong> ${verify.length ? verify.map((e) => e.scheme.shortName).join(", ") : "None"}</div>
+          <div>❌ <strong>Not Eligible:</strong> ${notMatched.length ? notMatched.map((e) => e.scheme.shortName).join(", ") : "None"}</div>
         </div>
-        <button class="btn btn-primary btn-sm" data-best-detail="${best.scheme.id}">See Next Steps</button>
+        ${
+          diffBullets.length
+            ? `<div style="border-top:1px solid var(--border); padding-top:10px; font-size:0.84rem;">
+                 <strong>Key Differences:</strong>
+                 <ul class="compare-list" style="margin-top:6px;">
+                   ${diffBullets.map((b) => `<li>${b}</li>`).join("")}
+                 </ul>
+               </div>`
+            : ""
+        }
+        <p style="margin:10px 0 0; font-size:0.78rem; color:var(--text-muted);">
+          Note: Summary reflects factual differences against your entered details and sample data only.
+          It does not recommend one scheme over another — verify rules on official .gov.in portals.
+        </p>
       </div>
     `;
-    winnerEl
-      .querySelector("[data-best-detail]")
-      .addEventListener("click", () => openDetailModal(best.scheme.id));
 
     const rows = [
       {
