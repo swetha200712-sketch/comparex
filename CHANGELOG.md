@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [82f0108] - 2026-12-29 13:11:30 IST
+
+- **Progression**: `1307b33` --> `b192924` --> `82f0108`
+- **Old Commit Hash**: `1307b33`
+- **New Commit Hash**: `82f0108`
+- **Timestamp (IST)**: `2026-12-29 13:11:30 IST`
+- **Commit Message**: `feat(guidance): add application next steps and verified source badges`
+
+### Progression Summary
+Upgraded `SchemeDetailsScreen` (`scheme_details_screen.dart`) and `GuideScreen` (`guide_screen.dart`) with structured **Next Steps & Application Guidance** showing **Where to Apply**, **How to Apply** (numbered instructions), **Official Application Link** (selectable URL), **Important Instructions**, and a **Verified Official Government Source (`.gov.in`)** badge.
+Updated the web preview Next Steps cards (`app.js`) with matching **Verified Source (`.gov.in`)** badges, clear where/how labels, official application links, and reminder instructions.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [1307b33] - 2026-12-29 13:10:00 IST
 
 - **Progression**: `af755a1` --> `15ac336` --> `1307b33`
