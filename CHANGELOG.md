@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [110c7a7] - 2026-12-29 11:15:00 IST
+
+- **Progression**: `6137837` --> `ebd5fe2` --> `110c7a7`
+- **Old Commit Hash**: `6137837`
+- **New Commit Hash**: `110c7a7`
+- **Timestamp (IST)**: `2026-12-29 11:15:00 IST`
+- **Commit Message**: `feat(details): create SchemeDetailsScreen with purpose, benefits, eligibility, and compare`
+
+### Progression Summary
+Added `purpose`, `benefits`, and `eligibility` fields to `GovernmentScheme` (`scheme.dart`) and populated detailed sample entries for all 8 schemes in `schemes_data.dart`.
+Created `SchemeDetailsScreen` (`scheme_details_screen.dart`) displaying scheme name, purpose, benefits, eligibility, required documents, numbered application procedure, Back button (top bar and bottom bar), and live Compare button.
+Updated `HomeShell` to push `SchemeDetailsScreen` when tapping View Details, and updated the web preview detail modal (`app.js`) to show the same structured sections plus Back and Compare buttons.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [6137837] - 2026-12-29 11:06:00 IST
 
 - **Progression**: `99fe9a5` --> `f24a5f1` --> `6137837`
