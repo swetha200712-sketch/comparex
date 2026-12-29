@@ -4,6 +4,46 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e3a0ac1] - 2026-12-29 11:25:00 IST
+
+- **Progression**: `1357258` --> `e3a0ac1`
+- **Old Commit Hash**: `1357258`
+- **New Commit Hash**: `e3a0ac1`
+- **Timestamp (IST)**: `2026-12-29 11:25:00 IST`
+- **Commit Message**: `feat(selection): add scheme checkboxes, selected count, and Compare Now bar`
+
+### Progression Summary
+Added selection checkboxes and highlighted selected border states to `SchemeCard` (`scheme_card.dart`).
+Added a persistent bottom selection bar to `SchemesScreen` (`schemes_screen.dart`) showing the live selected scheme count and a **Compare Now** button (enabled once at least 2 schemes are selected) wired to open the Compare tab in `HomeShell`.
+Added a matching selection count bar and **Compare Now →** button to the web preview Schemes tab (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
+## [1357258] - 2026-12-29 11:23:00 IST
+
+- **Progression**: `9260b9a` --> `9032e67` --> `1357258`
+- **Old Commit Hash**: `9260b9a`
+- **New Commit Hash**: `1357258`
+- **Timestamp (IST)**: `2026-12-29 11:23:00 IST`
+- **Commit Message**: `feat(eligibility): add eligibility checker (Eligible, Not Eligible, Needs Verification)`
+
+### Progression Summary
+Created `EligibilityService` (`Source-Code/lib/services/eligibility_service.dart`) evaluating age, annual income, occupation, gender, and location against scheme rules and returning `Eligible`, `Not Eligible`, or `Needs Verification` with criterion-by-criterion breakdowns.
+Built interactive `EligibilityScreen` (`eligibility_screen.dart`) displaying live counts and expandable requirement checks, wired from the Home screen Eligibility quick action in `HomeShell`.
+Updated eligibility status labels in the web preview (`app.js`) to match `Eligible`, `Not Eligible`, and `Needs Verification`.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [9260b9a] - 2026-12-29 11:22:00 IST
 
 - **Progression**: `110c7a7` --> `93827ab` --> `9260b9a`
