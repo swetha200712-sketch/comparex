@@ -1,0 +1,802 @@
+// CompareX — Application State, Eligibility Engine, Side-by-Side Comparison & Local Persistence
+
+(function () {
+  const STORAGE_KEY = "comparex_state_v1";
+  const schemes = window.COMPAREX_SCHEMES || [];
+  const categories = window.COMPAREX_CATEGORIES || ["All"];
+
+  const defaultProfile = {
+    age: 28,
+    income: 240000,
+    gender: "Female",
+    occupation: "Any",
+    location: "Urban",
+    familySize: 4,
+    monthlySavings: 2000,
+    loanNeed: 200000,
+    horizonYears: 5
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          view: "explore",
+          category: "All",
+          search: "",
+          theme: parsed.theme || "light",
+          compareIds: Array.isArray(parsed.compareIds) ? parsed.compareIds.slice(0, 3) : ["pm-jay", "pmay"],
+          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : ["pm-jay"],
+          checkedDocs: parsed.checkedDocs && typeof parsed.checkedDocs === "object" ? parsed.checkedDocs : {},
+          highlightDiff: Boolean(parsed.highlightDiff),
+          profile: { ...defaultProfile, ...(parsed.profile || {}) }
+        };
+      }
+    } catch (_) {
+      // Ignore storage read errors
+    }
+    return {
+      view: "explore",
+      category: "All",
+      search: "",
+      theme: "light",
+      compareIds: ["pm-jay", "pmay"],
+      savedIds: ["pm-jay"],
+      checkedDocs: {},
+      highlightDiff: false,
+      profile: { ...defaultProfile }
+    };
+  }
+
+  const state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          theme: state.theme,
+          compareIds: state.compareIds,
+          savedIds: state.savedIds,
+          checkedDocs: state.checkedDocs,
+          highlightDiff: state.highlightDiff,
+          profile: state.profile
+        })
+      );
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // Evaluate eligibility against current citizen profile
+  function evaluateEligibility(scheme, profile) {
+    const checks = [];
+    const e = scheme.eligibility;
+    const age = Number(profile.age) || 0;
+    const income = Number(profile.income) || 0;
+
+    // Age check (note SSY applies to girl child under 10, handled gracefully)
+    let ageOk = age >= e.minAge && age <= e.maxAge;
+    if (scheme.id === "ssy" && age > 10) {
+      checks.push({
+        label: `Girl child age ≤ 10 yrs (your age: ${age} — applies if you are parent/guardian of a daughter <10)`,
+        ok: "partial"
+      });
+    } else {
+      checks.push({
+        label: `Age ${e.minAge}–${e.maxAge} yrs (you: ${age})`,
+        ok: ageOk ? "pass" : "fail"
+      });
+    }
+
+    // Income check
+    if (e.maxIncome !== null) {
+      const ok = income <= e.maxIncome;
+      checks.push({
+        label: `Income ≤ ₹${e.maxIncome.toLocaleString("en-IN")} (yours: ₹${income.toLocaleString("en-IN")})`,
+        ok: ok ? "pass" : "fail"
+      });
+    } else {
+      checks.push({ label: "No strict income cap (check exclusions)", ok: "pass" });
+    }
+
+    // Gender check
+    if (e.gender !== "Any") {
+      const ok = profile.gender === e.gender || (scheme.id === "ssy" && profile.gender === "Female");
+      checks.push({
+        label: `Gender requirement: ${e.gender}`,
+        ok: ok ? "pass" : scheme.id === "ssy" ? "partial" : "fail"
+      });
+    }
+
+    // Occupation check
+    if (!e.occupations.includes("Any")) {
+      const ok = e.occupations.includes(profile.occupation);
+      checks.push({
+        label: `Target role: ${e.occupations.join(" / ")}`,
+        ok: ok ? "pass" : "fail"
+      });
+    }
+
+    const fails = checks.filter((c) => c.ok === "fail").length;
+    const partials = checks.filter((c) => c.ok === "partial").length;
+
+    let status = "eligible";
+    let label = "Likely Eligible";
+    let score = 95;
+    if (fails > 0) {
+      status = fails === 1 && checks.length >= 3 ? "partial" : "ineligible";
+      label = status === "partial" ? "Check Criteria" : "Not a Direct Match";
+      score = status === "partial" ? 55 : 25;
+    } else if (partials > 0) {
+      status = "partial";
+      label = "Family Dependent";
+      score = 72;
+    }
+
+    return { status, label, score, checks };
+  }
+
+  function statusBadgeClass(status) {
+    if (status === "eligible") return "badge-eligible";
+    if (status === "partial") return "badge-partial";
+    return "badge-ineligible";
+  }
+
+  function getSchemeById(id) {
+    return schemes.find((s) => s.id === id);
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const btn = document.getElementById("themeToggle");
+    btn.textContent = state.theme === "dark" ? "☀️" : "🌙";
+  }
+
+  function setView(viewName) {
+    state.view = viewName;
+    document.querySelectorAll(".view-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `view-${viewName}`);
+    });
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-view") === viewName);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    renderAll();
+  }
+
+  function updateCounts() {
+    document.getElementById("desktopCompareCount").textContent = state.compareIds.length;
+    document.getElementById("mobileCompareCount").textContent = state.compareIds.length;
+    document.getElementById("statTotalSchemes").textContent = schemes.length;
+    document.getElementById("statSavedCount").textContent = state.savedIds.length;
+    const eligibleCount = schemes.filter(
+      (s) => evaluateEligibility(s, state.profile).status === "eligible"
+    ).length;
+    document.getElementById("statEligibleCount").textContent = eligibleCount;
+  }
+
+  function toggleCompare(id) {
+    const idx = state.compareIds.indexOf(id);
+    if (idx >= 0) {
+      state.compareIds.splice(idx, 1);
+      showToast("Removed from comparison");
+    } else {
+      if (state.compareIds.length >= 3) {
+        showToast("You can compare up to 3 schemes at a time");
+        return;
+      }
+      state.compareIds.push(id);
+      showToast("Added to side-by-side compare");
+    }
+    saveState();
+    renderAll();
+  }
+
+  function toggleSave(id) {
+    const idx = state.savedIds.indexOf(id);
+    if (idx >= 0) {
+      state.savedIds.splice(idx, 1);
+      showToast("Removed from shortlist");
+    } else {
+      state.savedIds.push(id);
+      showToast("Shortlisted for checklist & next steps");
+    }
+    saveState();
+    renderAll();
+  }
+
+  function renderCategoryChips() {
+    const container = document.getElementById("categoryChips");
+    container.innerHTML = categories
+      .map(
+        (cat) =>
+          `<button class="chip ${state.category === cat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+      )
+      .join("");
+    container.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.category = chip.getAttribute("data-cat");
+        renderExplore();
+      });
+    });
+  }
+
+  function renderExplore() {
+    renderCategoryChips();
+    const grid = document.getElementById("schemeGrid");
+    const q = state.search.trim().toLowerCase();
+
+    const filtered = schemes.filter((s) => {
+      const catMatch = state.category === "All" || s.category === state.category;
+      if (!catMatch) return false;
+      if (!q) return true;
+      const haystack = [
+        s.name,
+        s.shortName,
+        s.category,
+        s.ministry,
+        s.tagline,
+        s.description,
+        s.benefitType,
+        ...s.highlights
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <h3>No matching schemes found</h3>
+          <p>Try clearing your search term or selecting a different category.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered
+      .map((s) => {
+        const elig = evaluateEligibility(s, state.profile);
+        const calc = s.calculateBenefit(state.profile);
+        const inCompare = state.compareIds.includes(s.id);
+        const isSaved = state.savedIds.includes(s.id);
+
+        return `
+          <article class="scheme-card">
+            <div class="card-top">
+              <div class="tag-row">
+                <span class="badge badge-cat">${s.category}</span>
+                <span class="badge ${statusBadgeClass(elig.status)}">${elig.label}</span>
+              </div>
+              <button class="bookmark-btn ${isSaved ? "saved" : ""}" data-save="${s.id}" title="${isSaved ? "Remove from shortlist" : "Shortlist scheme"}" aria-label="Shortlist ${s.shortName}">
+                ${isSaved ? "★" : "☆"}
+              </button>
+            </div>
+            <div>
+              <h3>${s.name}</h3>
+              <p class="scheme-tagline">${s.tagline}</p>
+            </div>
+            <div class="benefit-strip">
+              <div>
+                <div class="label">Estimated Value</div>
+                <div class="value">${calc.primaryValue}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="label">Processing</div>
+                <strong style="font-size:0.84rem;">${s.processingTime}</strong>
+              </div>
+            </div>
+            <div class="meta-line">
+              <span>🏛️ ${s.level}</span>
+              <span>📄 ${s.documents.length} docs</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary btn-sm" data-detail="${s.id}">View Details</button>
+              <button class="btn btn-outline btn-sm ${inCompare ? "active" : ""}" data-compare="${s.id}">
+                ${inCompare ? "✓ Comparing" : "+ Compare"}
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-compare]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-compare")))
+    );
+    grid.querySelectorAll("[data-save]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleSave(btn.getAttribute("data-save")))
+    );
+    grid.querySelectorAll("[data-detail]").forEach((btn) =>
+      btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-detail")))
+    );
+  }
+
+  function renderCompare() {
+    const slots = document.getElementById("compareSlots");
+    const winnerEl = document.getElementById("compareWinnerBanner");
+    const tableWrap = document.getElementById("compareTableContainer");
+    const selected = state.compareIds.map(getSchemeById).filter(Boolean);
+
+    document.getElementById("toggleDiffBtn").classList.toggle("active", state.highlightDiff);
+
+    slots.innerHTML = selected
+      .map(
+        (s) => `
+        <span class="slot-chip">
+          ${s.shortName}
+          <button data-remove-compare="${s.id}" aria-label="Remove ${s.shortName}">✕</button>
+        </span>
+      `
+      )
+      .join("");
+
+    slots.querySelectorAll("[data-remove-compare]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-remove-compare")))
+    );
+
+    if (selected.length === 0) {
+      winnerEl.innerHTML = "";
+      tableWrap.innerHTML = `
+        <div class="empty-state">
+          <h3>No schemes selected for comparison</h3>
+          <p>Select 2 or 3 schemes from the Explore tab, or pick one of the quick comparison presets above.</p>
+          <button class="btn btn-primary btn-sm" style="margin-top:8px;" data-go-explore>Browse Schemes</button>
+        </div>
+      `;
+      const goBtn = tableWrap.querySelector("[data-go-explore]");
+      if (goBtn) goBtn.addEventListener("click", () => setView("explore"));
+      return;
+    }
+
+    // Recommend best fit among compared schemes
+    const scored = selected.map((s) => {
+      const elig = evaluateEligibility(s, state.profile);
+      const calc = s.calculateBenefit(state.profile);
+      return { scheme: s, elig, calc, combined: elig.score + Math.min(30, calc.numericAnnual / 2000) };
+    });
+    scored.sort((a, b) => b.combined - a.combined);
+    const best = scored[0];
+
+    winnerEl.innerHTML = `
+      <div class="winner-banner">
+        <div>
+          <strong>Recommended Best Fit (based on your profile):</strong> ${best.scheme.name}
+          <div style="font-size:0.84rem; color:var(--text-muted);">
+            Status: ${best.elig.label} • Est. benefit: ${best.calc.primaryValue} • ${best.scheme.documents.length} required documents
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" data-best-detail="${best.scheme.id}">See Next Steps</button>
+      </div>
+    `;
+    winnerEl
+      .querySelector("[data-best-detail]")
+      .addEventListener("click", () => openDetailModal(best.scheme.id));
+
+    const rows = [
+      {
+        label: "Category",
+        values: selected.map((s) => s.category)
+      },
+      {
+        label: "Your Eligibility",
+        values: selected.map((s) => {
+          const el = evaluateEligibility(s, state.profile);
+          return `<span class="badge ${statusBadgeClass(el.status)}">${el.label}</span>`;
+        }),
+        plainValues: selected.map((s) => evaluateEligibility(s, state.profile).label)
+      },
+      {
+        label: "Calculated Benefit",
+        values: selected.map((s) => {
+          const c = s.calculateBenefit(state.profile);
+          return `<strong>${c.primaryValue}</strong><div style="font-size:0.78rem; color:var(--text-muted);">${c.secondaryValue}</div>`;
+        }),
+        plainValues: selected.map((s) => s.calculateBenefit(state.profile).primaryValue)
+      },
+      {
+        label: "Benefit Type",
+        values: selected.map((s) => s.benefitType)
+      },
+      {
+        label: "Max Limit / Rate",
+        values: selected.map((s) => s.maxBenefitLabel)
+      },
+      {
+        label: "Processing Time",
+        values: selected.map((s) => s.processingTime)
+      },
+      {
+        label: "Application Mode",
+        values: selected.map((s) => s.applicationMode)
+      },
+      {
+        label: "Fee",
+        values: selected.map((s) => s.fee)
+      },
+      {
+        label: "Required Documents",
+        values: selected.map(
+          (s) =>
+            `<strong>${s.documents.length} documents</strong><ul class="compare-list">${s.documents
+              .map((d) => `<li>${d}</li>`)
+              .join("")}</ul>`
+        ),
+        plainValues: selected.map((s) => String(s.documents.length))
+      },
+      {
+        label: "Key Highlights",
+        values: selected.map(
+          (s) => `<ul class="compare-list">${s.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>`
+        ),
+        plainValues: selected.map((s) => s.highlights.join("|"))
+      },
+      {
+        label: "Limitations / Watchouts",
+        values: selected.map(
+          (s) => `<ul class="compare-list">${s.limitations.map((l) => `<li>${l}</li>`).join("")}</ul>`
+        ),
+        plainValues: selected.map((s) => s.limitations.join("|"))
+      },
+      {
+        label: "Official Portal",
+        values: selected.map(
+          (s) =>
+            `<a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer">Open official site ↗</a><div style="font-size:0.78rem; color:var(--text-muted);">Helpline: ${s.helpline}</div>`
+        ),
+        plainValues: selected.map((s) => s.officialUrl)
+      }
+    ];
+
+    tableWrap.innerHTML = `
+      <div class="table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="row-label">Criterion</th>
+              ${selected
+                .map(
+                  (s) => `
+                  <th>
+                    <div>${s.name}</div>
+                    <div style="font-size:0.75rem; font-weight:500; color:var(--text-muted);">${s.ministry}</div>
+                  </th>`
+                )
+                .join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map((row) => {
+                const compareSet = new Set(row.plainValues || row.values);
+                const isDiff = state.highlightDiff && selected.length > 1 && compareSet.size > 1;
+                return `
+                  <tr class="${isDiff ? "diff-highlight" : ""}">
+                    <td class="row-label">${row.label}</td>
+                    ${row.values.map((v) => `<td>${v}</td>`).join("")}
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function syncProfileInputs() {
+    document.getElementById("inputAge").value = state.profile.age;
+    document.getElementById("inputIncome").value = state.profile.income;
+    document.getElementById("inputGender").value = state.profile.gender;
+    document.getElementById("inputOccupation").value = state.profile.occupation;
+    document.getElementById("inputLocation").value = state.profile.location;
+    document.getElementById("inputFamilySize").value = state.profile.familySize;
+    document.getElementById("inputSavings").value = state.profile.monthlySavings;
+    document.getElementById("inputLoanNeed").value = state.profile.loanNeed;
+    document.getElementById("inputHorizon").value = state.profile.horizonYears;
+  }
+
+  function renderCalculator() {
+    const list = document.getElementById("calcResultsList");
+    const ranked = schemes
+      .map((s) => ({
+        scheme: s,
+        elig: evaluateEligibility(s, state.profile),
+        calc: s.calculateBenefit(state.profile)
+      }))
+      .sort((a, b) => b.elig.score - a.elig.score || b.calc.numericAnnual - a.calc.numericAnnual);
+
+    const eligibleCount = ranked.filter((r) => r.elig.status === "eligible").length;
+    document.getElementById("calcSummaryBadge").textContent = `${eligibleCount} direct matches of ${schemes.length}`;
+
+    list.innerHTML = ranked
+      .map(({ scheme, elig, calc }) => {
+        const inCompare = state.compareIds.includes(scheme.id);
+        return `
+          <div class="result-row">
+            <div class="result-info">
+              <div class="tag-row" style="margin-bottom:4px;">
+                <span class="badge ${statusBadgeClass(elig.status)}">${elig.label}</span>
+                <span class="badge badge-cat">${scheme.category}</span>
+              </div>
+              <h4>${scheme.name}</h4>
+              <p>${calc.formula}</p>
+              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm ${inCompare ? "active" : ""}" data-calc-compare="${scheme.id}">
+                  ${inCompare ? "✓ In Compare" : "+ Add to Compare"}
+                </button>
+                <button class="btn btn-primary btn-sm" data-calc-detail="${scheme.id}">Next Steps</button>
+              </div>
+            </div>
+            <div class="result-calc">
+              <strong>${calc.primaryValue}</strong>
+              <span>${calc.secondaryValue}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    list.querySelectorAll("[data-calc-compare]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-calc-compare")))
+    );
+    list.querySelectorAll("[data-calc-detail]").forEach((btn) =>
+      btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-calc-detail")))
+    );
+  }
+
+  function renderGuide() {
+    const activeIds = Array.from(new Set([...state.savedIds, ...state.compareIds]));
+    const activeSchemes = activeIds.map(getSchemeById).filter(Boolean);
+    const checklistEl = document.getElementById("checklistContainer");
+    const stepsEl = document.getElementById("nextStepsContainer");
+
+    if (!activeSchemes.length) {
+      document.getElementById("readinessLabel").textContent = "0%";
+      document.getElementById("readinessBar").style.width = "0%";
+      document.getElementById("readinessSubtext").textContent = "Shortlist or compare schemes to generate your document checklist.";
+      checklistEl.innerHTML = `<div class="empty-state"><h3>No schemes shortlisted yet</h3><p>Star or compare schemes from Explore to track your readiness here.</p></div>`;
+      stepsEl.innerHTML = "";
+      return;
+    }
+
+    // Deduplicate documents across shortlisted/compared schemes
+    const uniqueDocs = [];
+    const seen = new Set();
+    activeSchemes.forEach((s) => {
+      s.documents.forEach((doc) => {
+        if (!seen.has(doc)) {
+          seen.add(doc);
+          uniqueDocs.push(doc);
+        }
+      });
+    });
+
+    const checkedCount = uniqueDocs.filter((d) => state.checkedDocs[d]).length;
+    const pct = uniqueDocs.length ? Math.round((checkedCount / uniqueDocs.length) * 100) : 0;
+
+    document.getElementById("readinessLabel").textContent = `${pct}%`;
+    document.getElementById("readinessBar").style.width = `${pct}%`;
+    document.getElementById("readinessSubtext").textContent =
+      `${checkedCount} of ${uniqueDocs.length} documents ready for: ${activeSchemes.map((s) => s.shortName).join(", ")}`;
+
+    checklistEl.innerHTML = uniqueDocs
+      .map((doc) => {
+        const checked = Boolean(state.checkedDocs[doc]);
+        return `
+          <label class="checklist-item ${checked ? "checked" : ""}">
+            <input type="checkbox" data-doc="${doc.replace(/"/g, "&quot;")}" ${checked ? "checked" : ""} />
+            <span>${doc}</span>
+          </label>
+        `;
+      })
+      .join("");
+
+    checklistEl.querySelectorAll("[data-doc]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const docName = cb.getAttribute("data-doc");
+        state.checkedDocs[docName] = cb.checked;
+        saveState();
+        renderGuide();
+      });
+    });
+
+    stepsEl.innerHTML = activeSchemes
+      .map(
+        (s) => `
+        <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4 style="margin:0;">${s.name}</h4>
+            <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem; font-weight:600;">Official Portal ↗</a>
+          </div>
+          <p style="margin:4px 0 8px; font-size:0.81rem; color:var(--text-muted);">
+            Mode: ${s.applicationMode} • Processing: ${s.processingTime} • Helpline: ${s.helpline}
+          </p>
+          <ol class="step-list">
+            ${s.nextSteps.map((step) => `<li>${step}</li>`).join("")}
+          </ol>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  function openDetailModal(id) {
+    const s = getSchemeById(id);
+    if (!s) return;
+    const elig = evaluateEligibility(s, state.profile);
+    const calc = s.calculateBenefit(state.profile);
+    const inCompare = state.compareIds.includes(s.id);
+
+    document.getElementById("modalTags").innerHTML = `
+      <span class="badge badge-cat">${s.category}</span>
+      <span class="badge ${statusBadgeClass(elig.status)}">${elig.label}</span>
+    `;
+    document.getElementById("modalTitle").textContent = s.name;
+    document.getElementById("modalMinistry").textContent = `${s.ministry} • ${s.level}`;
+
+    document.getElementById("modalBody").innerHTML = `
+      <div class="modal-section">
+        <p style="margin:0; font-size:0.94rem;">${s.description}</p>
+      </div>
+      <div class="modal-section detail-grid">
+        <div class="detail-box"><span>Calculated Benefit</span><strong>${calc.primaryValue}</strong></div>
+        <div class="detail-box"><span>Processing Time</span><strong>${s.processingTime}</strong></div>
+        <div class="detail-box"><span>Application Mode</span><strong>${s.applicationMode}</strong></div>
+        <div class="detail-box"><span>Fee</span><strong>${s.fee}</strong></div>
+      </div>
+      <div class="modal-section">
+        <h4>Eligibility Check (Your Profile)</h4>
+        <ul class="compare-list">
+          ${elig.checks
+            .map(
+              (c) =>
+                `<li>${c.ok === "pass" ? "✅" : c.ok === "partial" ? "⚠️" : "❌"} ${c.label}</li>`
+            )
+            .join("")}
+        </ul>
+      </div>
+      <div class="modal-section">
+        <h4>Required Documents</h4>
+        <ul class="compare-list">
+          ${s.documents.map((d) => `<li>${d}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="modal-section">
+        <h4>Next-Step Guidance</h4>
+        <ol class="step-list">
+          ${s.nextSteps.map((st) => `<li>${st}</li>`).join("")}
+        </ol>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
+        <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Official Portal ↗</a>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm ${inCompare ? "active" : ""}" id="modalCompareBtn">
+            ${inCompare ? "✓ In Compare" : "+ Add to Compare"}
+          </button>
+          <span style="font-size:0.8rem; color:var(--text-muted); align-self:center;">Helpline: ${s.helpline}</span>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modalCompareBtn").addEventListener("click", () => {
+      toggleCompare(s.id);
+      openDetailModal(s.id);
+    });
+
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  function closeModal() {
+    document.getElementById("detailModal").classList.remove("open");
+  }
+
+  function renderAll() {
+    updateCounts();
+    renderExplore();
+    renderCompare();
+    renderCalculator();
+    renderGuide();
+  }
+
+  // Event Wiring
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    applyTheme();
+    saveState();
+  });
+
+  document.querySelectorAll("[data-view]").forEach((btn) =>
+    btn.addEventListener("click", () => setView(btn.getAttribute("data-view")))
+  );
+
+  document.querySelectorAll("[data-go-view]").forEach((btn) =>
+    btn.addEventListener("click", () => setView(btn.getAttribute("data-go-view")))
+  );
+
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    state.search = e.target.value;
+    renderExplore();
+  });
+
+  document.getElementById("toggleDiffBtn").addEventListener("click", () => {
+    state.highlightDiff = !state.highlightDiff;
+    saveState();
+    renderCompare();
+  });
+
+  document.getElementById("printCompareBtn").addEventListener("click", () => window.print());
+
+  document.getElementById("clearCompareBtn").addEventListener("click", () => {
+    state.compareIds = [];
+    saveState();
+    renderAll();
+  });
+
+  document.querySelectorAll("[data-preset]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      state.compareIds = btn.getAttribute("data-preset").split(",").slice(0, 3);
+      saveState();
+      renderAll();
+      showToast("Loaded comparison preset");
+    })
+  );
+
+  const profileForm = document.getElementById("profileForm");
+  profileForm.addEventListener("input", () => {
+    state.profile = {
+      age: Number(document.getElementById("inputAge").value) || 0,
+      income: Number(document.getElementById("inputIncome").value) || 0,
+      gender: document.getElementById("inputGender").value,
+      occupation: document.getElementById("inputOccupation").value,
+      location: document.getElementById("inputLocation").value,
+      familySize: Number(document.getElementById("inputFamilySize").value) || 1,
+      monthlySavings: Number(document.getElementById("inputSavings").value) || 250,
+      loanNeed: Number(document.getElementById("inputLoanNeed").value) || 50000,
+      horizonYears: Number(document.getElementById("inputHorizon").value) || 5
+    };
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("resetProfileBtn").addEventListener("click", () => {
+    state.profile = { ...defaultProfile };
+    syncProfileInputs();
+    saveState();
+    renderAll();
+    showToast("Profile reset to defaults");
+  });
+
+  document.getElementById("resetChecklistBtn").addEventListener("click", () => {
+    state.checkedDocs = {};
+    saveState();
+    renderGuide();
+    showToast("Document checklist cleared");
+  });
+
+  document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+  document.getElementById("detailModal").addEventListener("click", (e) => {
+    if (e.target.id === "detailModal") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  // Boot
+  applyTheme();
+  syncProfileInputs();
+  renderAll();
+})();

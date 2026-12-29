@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CompareX — Focused digital guide to compare government schemes side-by-side, estimate benefits, verify eligibility, check required documents, and follow next-step guidance." />
+  <meta name="theme-color" content="#1b4965" />
+  <title>CompareX — Government Scheme Comparison Guide</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CX</div>
+        <div>
+          <h1 class="brand-title">CompareX</h1>
+          <p class="brand-subtitle">Government Scheme Comparison Guide</p>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <button class="nav-pill active" data-view="explore">Explore</button>
+        <button class="nav-pill" data-view="compare">
+          Compare <span class="badge-count" id="desktopCompareCount">0</span>
+        </button>
+        <button class="nav-pill" data-view="calculator">Eligibility</button>
+        <button class="nav-pill" data-view="guide">Guide &amp; Checklist</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- EXPLORE VIEW -->
+    <section id="view-explore" class="view-panel active" aria-label="Explore schemes">
+      <div class="hero-card">
+        <div>
+          <span class="hero-eyebrow">Citizen Digital Guide • Offline-Ready</span>
+          <h2>Compare Government Schemes Clearly</h2>
+          <p>
+            Enter your profile once to see which schemes fit you best, calculate estimated benefits,
+            compare up to 3 schemes side-by-side, and follow a clear document checklist &amp; next-step roadmap.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-light" data-go-view="calculator">Check My Eligibility</button>
+            <button class="btn btn-ghost-light" data-go-view="compare">Open Side-by-Side Compare</button>
+          </div>
+        </div>
+        <div class="stats-strip" aria-label="Summary stats">
+          <div class="stat-tile">
+            <strong id="statTotalSchemes">8</strong>
+            <span>Schemes</span>
+          </div>
+          <div class="stat-tile">
+            <strong id="statEligibleCount">0</strong>
+            <span>Best Fits</span>
+          </div>
+          <div class="stat-tile">
+            <strong id="statSavedCount">0</strong>
+            <span>Shortlisted</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="searchInput" placeholder="Search schemes, ministries, benefits, or keywords (e.g. health, farmer, loan, girl child)..." aria-label="Search schemes" />
+        </div>
+        <div class="chip-row" id="categoryChips" role="tablist" aria-label="Filter by category"></div>
+      </div>
+
+      <div class="scheme-grid" id="schemeGrid"></div>
+    </section>
+
+    <!-- COMPARE VIEW -->
+    <section id="view-compare" class="view-panel" aria-label="Side-by-side comparison">
+      <div class="section-header">
+        <div>
+          <h2>Side-by-Side Comparison</h2>
+          <p>Select 2 to 3 schemes to compare calculated benefits, eligibility, documents, processing time, and trade-offs.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="toggleDiffBtn">Highlight Differences</button>
+          <button class="btn btn-outline btn-sm" id="printCompareBtn">Print Summary</button>
+          <button class="btn btn-outline btn-sm" id="clearCompareBtn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">Quick comparisons:</span>
+        <button class="btn btn-outline btn-sm" data-preset="ssy,apy">Savings vs Pension</button>
+        <button class="btn btn-outline btn-sm" data-preset="pmay,pmmy">Housing vs Business</button>
+        <button class="btn btn-outline btn-sm" data-preset="pm-kisan,pm-jay,pmuy">Rural Welfare Pack</button>
+      </div>
+
+      <div class="compare-slots" id="compareSlots"></div>
+      <div id="compareWinnerBanner"></div>
+      <div id="compareTableContainer"></div>
+    </section>
+
+    <!-- CALCULATOR / ELIGIBILITY VIEW -->
+    <section id="view-calculator" class="view-panel" aria-label="Eligibility and benefit calculator">
+      <div class="section-header">
+        <div>
+          <h2>Eligibility &amp; Benefit Calculator</h2>
+          <p>Enter your details to get instant personalized eligibility checks and calculated benefit estimates.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="resetProfileBtn">Reset Profile</button>
+      </div>
+
+      <div class="calc-layout">
+        <form class="panel-card" id="profileForm">
+          <h3 style="margin:0 0 14px;">Your Details</h3>
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="field">
+              <label for="inputAge">Age (years)</label>
+              <input type="number" id="inputAge" min="0" max="100" value="28" />
+            </div>
+            <div class="field">
+              <label for="inputIncome">Annual Household Income (₹)</label>
+              <input type="number" id="inputIncome" min="0" step="10000" value="240000" />
+            </div>
+            <div class="field">
+              <label for="inputGender">Applicant Gender</label>
+              <select id="inputGender">
+                <option value="Female">Female (or Girl Child Beneficiary)</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputOccupation">Primary Role / Occupation</label>
+              <select id="inputOccupation">
+                <option value="Any">General Citizen / Household</option>
+                <option value="Farmer">Farmer (Landholding)</option>
+                <option value="Business / Self-Employed">Business / Self-Employed</option>
+                <option value="Student">Student</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputLocation">Location Type</label>
+              <select id="inputLocation">
+                <option value="Urban">Urban</option>
+                <option value="Rural">Rural</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputFamilySize">Family Size</label>
+              <input type="number" id="inputFamilySize" min="1" max="15" value="4" />
+            </div>
+            <div class="field">
+              <label for="inputSavings">Monthly Savings Goal (₹, for SSY)</label>
+              <input type="number" id="inputSavings" min="250" max="12500" step="250" value="2000" />
+            </div>
+            <div class="field">
+              <label for="inputLoanNeed">Business Loan Need (₹, for Mudra)</label>
+              <input type="number" id="inputLoanNeed" min="50000" max="1000000" step="25000" value="200000" />
+            </div>
+            <div class="field">
+              <label for="inputHorizon">Comparison Horizon (years)</label>
+              <input type="number" id="inputHorizon" min="1" max="10" value="5" />
+            </div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--text-muted); margin:12px 0 0;">
+            Saved automatically on this device only. No login or external tracking.
+          </p>
+        </form>
+
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+            <h3 style="margin:0;">Ranked Results for You</h3>
+            <span class="badge badge-eligible" id="calcSummaryBadge">Calculated</span>
+          </div>
+          <div id="calcResultsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GUIDE & CHECKLIST VIEW -->
+    <section id="view-guide" class="view-panel" aria-label="Requirements and next-step guidance">
+      <div class="section-header">
+        <div>
+          <h2>Document Checklist &amp; Next Steps</h2>
+          <p>Track required documents and follow step-by-step application guidance for your shortlisted and compared schemes.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="resetChecklistBtn">Reset Checks</button>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <h3 style="margin:0;">Document Readiness</h3>
+          <strong id="readinessLabel" style="color:var(--primary);">0%</strong>
+        </div>
+        <div class="progress-bar-wrap" aria-hidden="true">
+          <div class="progress-bar-fill" id="readinessBar" style="width:0%"></div>
+        </div>
+        <p id="readinessSubtext" style="margin:0 0 14px; font-size:0.84rem; color:var(--text-muted);"></p>
+        <div id="checklistContainer"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin:0 0 12px;">Step-by-Step Next Actions</h3>
+        <div id="nextStepsContainer"></div>
+      </div>
+    </section>
+
+    <footer class="app-disclaimer">
+      CompareX provides organized educational reference data for scheme comparison. Always verify final eligibility,
+      interest rates, deadlines, and rules on the official <code>.gov.in</code> portal before applying.
+    </footer>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="active" data-view="explore">
+      <span class="nav-icon" aria-hidden="true">🧭</span>
+      <span>Explore</span>
+    </button>
+    <button data-view="compare">
+      <span class="nav-icon" aria-hidden="true">⚖️</span>
+      <span>Compare (<span id="mobileCompareCount">0</span>)</span>
+    </button>
+    <button data-view="calculator">
+      <span class="nav-icon" aria-hidden="true">🧮</span>
+      <span>Eligibility</span>
+    </button>
+    <button data-view="guide">
+      <span class="nav-icon" aria-hidden="true">📋</span>
+      <span>Guide</span>
+    </button>
+  </nav>
+
+  <!-- Scheme Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="tag-row" id="modalTags"></div>
+          <h2 id="modalTitle">Scheme Name</h2>
+          <p id="modalMinistry" style="margin:0; font-size:0.83rem; color:var(--text-muted);"></p>
+        </div>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close details">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/schemes.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
