@@ -419,12 +419,19 @@
         plainValues: selected.map((s) => evaluateEligibility(s, state.profile).label)
       },
       {
-        label: "Calculated Benefit",
+        label: "Financial Assistance",
         values: selected.map((s) => {
           const c = s.calculateBenefit(state.profile);
           return `<strong>${c.primaryValue}</strong><div style="font-size:0.78rem; color:var(--text-muted);">${c.secondaryValue}</div>`;
         }),
         plainValues: selected.map((s) => s.calculateBenefit(state.profile).primaryValue)
+      },
+      {
+        label: "Benefits",
+        values: selected.map(
+          (s) => `<ul class="compare-list">${s.highlights.map((h) => `<li>${h}</li>`).join("")}</ul>`
+        ),
+        plainValues: selected.map((s) => s.highlights.join("|"))
       },
       {
         label: "Benefit Type",
@@ -469,6 +476,13 @@
           (s) => `<ul class="compare-list">${s.limitations.map((l) => `<li>${l}</li>`).join("")}</ul>`
         ),
         plainValues: selected.map((s) => s.limitations.join("|"))
+      },
+      {
+        label: "Application Procedure",
+        values: selected.map(
+          (s) => `<ol class="compare-list">${s.nextSteps.map((st) => `<li>${st}</li>`).join("")}</ol>`
+        ),
+        plainValues: selected.map((s) => s.nextSteps.join("|"))
       },
       {
         label: "Official Portal",
