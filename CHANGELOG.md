@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [82c7be6] - 2026-12-29 18:52:00 IST
+
+- **Progression**: `c93c610` --> `fbd1cdf` --> `82c7be6`
+- **Old Commit Hash**: `c93c610`
+- **New Commit Hash**: `82c7be6`
+- **Timestamp (IST)**: `2026-12-29 18:52:00 IST`
+- **Commit Message**: `fix(theme): use CardThemeData for Flutter stable APK build`
+
+### Progression Summary
+Replaced legacy `CardTheme(...)` constructors with `CardThemeData(...)` in `Source-Code/lib/core/theme/app_theme.dart` (light and dark themes) to fix the `flutter analyze` failure on Flutter stable in GitHub Actions and unblock the `CompareX-1.0.0.apk` release build.
+
+### Keylogger Report
+Local session logs exist in `setup/keylogger/Windows/logs/` and were kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [c93c610] - 2026-12-29 16:00:00 IST
 
 - **Progression**: `da8d997` --> `2a766b8` --> `c93c610`
