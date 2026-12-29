@@ -3,8 +3,8 @@ import '../core/constants/app_constants.dart';
 import '../data/schemes_data.dart';
 import 'compare_screen.dart';
 import 'eligibility_screen.dart';
-import 'explore_screen.dart';
 import 'guide_screen.dart';
+import 'home_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -27,16 +27,21 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  void _navigateToTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final selectedSchemes =
         kGovernmentSchemes.where((s) => _compareIds.contains(s.id)).toList();
 
     final screens = [
-      ExploreScreen(
+      HomeScreen(
         schemes: kGovernmentSchemes,
         compareIds: _compareIds,
         onToggleCompare: _toggleCompare,
+        onNavigateToTab: _navigateToTab,
       ),
       CompareScreen(selectedSchemes: selectedSchemes),
       const EligibilityScreen(),
@@ -56,12 +61,12 @@ class _HomeShellState extends State<HomeShell> {
       body: screens[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        onDestinationSelected: _navigateToTab,
         destinations: [
           const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Explore',
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
           ),
           NavigationDestination(
             icon: Badge(

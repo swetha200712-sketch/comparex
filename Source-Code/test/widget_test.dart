@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:comparex/main.dart';
 
 void main() {
-  testWidgets('Welcome screen displays CompareX and opens home shell', (WidgetTester tester) async {
+  testWidgets('Welcome screen opens Home screen with key sections', (WidgetTester tester) async {
     await tester.pumpWidget(const CompareXApp());
 
     expect(find.text('CompareX'), findsOneWidget);
@@ -11,9 +11,12 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Compare'), findsOneWidget);
-    expect(find.text('Eligibility'), findsOneWidget);
+    expect(find.text('Welcome to CompareX'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Featured Schemes'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Compare'), findsWidgets);
+    expect(find.text('Eligibility'), findsWidgets);
     expect(find.text('Guide'), findsOneWidget);
   });
 }
