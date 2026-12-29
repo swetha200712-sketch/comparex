@@ -213,8 +213,12 @@
 
       <div class="calc-layout">
         <form class="panel-card" id="profileForm">
-          <h3 style="margin:0 0 14px;">Your Details</h3>
+          <h3 style="margin:0 0 14px;">Your Profile Details</h3>
           <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="field">
+              <label for="inputName">Full Name</label>
+              <input type="text" id="inputName" placeholder="Enter your name" />
+            </div>
             <div class="field">
               <label for="inputAge">Age (years)</label>
               <input type="number" id="inputAge" min="0" max="100" value="28" />
@@ -241,6 +245,27 @@
               </select>
             </div>
             <div class="field">
+              <label for="inputState">State</label>
+              <select id="inputState">
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputDistrict">District</label>
+              <input type="text" id="inputDistrict" placeholder="Enter your district" />
+            </div>
+            <div class="field">
               <label for="inputLocation">Location Type</label>
               <select id="inputLocation">
                 <option value="Urban">Urban</option>
@@ -264,6 +289,7 @@
               <input type="number" id="inputHorizon" min="1" max="10" value="5" />
             </div>
           </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">Save Profile</button>
           <p style="font-size:0.78rem; color:var(--text-muted); margin:12px 0 0;">
             Saved automatically on this device only. No login or external tracking.
           </p>

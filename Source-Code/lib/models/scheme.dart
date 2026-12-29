@@ -33,18 +33,48 @@ class GovernmentScheme {
 
 class CitizenProfile {
   const CitizenProfile({
+    this.name = '',
     this.age = 28,
-    this.annualIncome = 240000,
     this.gender = 'Female',
-    this.occupation = 'Any',
+    this.occupation = 'General Citizen',
+    this.annualIncome = 240000,
+    this.state = 'Tamil Nadu',
+    this.district = '',
     this.location = 'Urban',
     this.familySize = 4,
   });
 
+  final String name;
   final int age;
-  final double annualIncome;
   final String gender;
   final String occupation;
+  final double annualIncome;
+  final String state;
+  final String district;
   final String location;
   final int familySize;
+
+  CitizenProfile copyWith({
+    String? name,
+    int? age,
+    String? gender,
+    String? occupation,
+    double? annualIncome,
+    String? state,
+    String? district,
+    String? location,
+    int? familySize,
+  }) {
+    return CitizenProfile(
+      name: name ?? this.name,
+      age: age ?? this.age,
+      gender: gender ?? this.gender,
+      occupation: occupation ?? this.occupation,
+      annualIncome: annualIncome ?? this.annualIncome,
+      state: state ?? this.state,
+      district: district ?? this.district,
+      location: location ?? this.location,
+      familySize: familySize ?? this.familySize,
+    );
+  }
 }

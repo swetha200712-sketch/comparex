@@ -6,10 +6,13 @@
   const categories = window.COMPAREX_CATEGORIES || ["All"];
 
   const defaultProfile = {
+    name: "",
     age: 28,
     income: 240000,
     gender: "Female",
     occupation: "Any",
+    state: "Tamil Nadu",
+    district: "",
     location: "Urban",
     familySize: 4,
     monthlySavings: 2000,
@@ -502,10 +505,16 @@
   }
 
   function syncProfileInputs() {
+    const nameEl = document.getElementById("inputName");
+    if (nameEl) nameEl.value = state.profile.name || "";
     document.getElementById("inputAge").value = state.profile.age;
     document.getElementById("inputIncome").value = state.profile.income;
     document.getElementById("inputGender").value = state.profile.gender;
     document.getElementById("inputOccupation").value = state.profile.occupation;
+    const stateEl = document.getElementById("inputState");
+    if (stateEl) stateEl.value = state.profile.state || "Tamil Nadu";
+    const districtEl = document.getElementById("inputDistrict");
+    if (districtEl) districtEl.value = state.profile.district || "";
     document.getElementById("inputLocation").value = state.profile.location;
     document.getElementById("inputFamilySize").value = state.profile.familySize;
     document.getElementById("inputSavings").value = state.profile.monthlySavings;
@@ -843,12 +852,15 @@
   );
 
   const profileForm = document.getElementById("profileForm");
-  profileForm.addEventListener("input", () => {
+  function readProfileForm() {
     state.profile = {
+      name: (document.getElementById("inputName")?.value || "").trim(),
       age: Number(document.getElementById("inputAge").value) || 0,
       income: Number(document.getElementById("inputIncome").value) || 0,
       gender: document.getElementById("inputGender").value,
       occupation: document.getElementById("inputOccupation").value,
+      state: document.getElementById("inputState")?.value || "Tamil Nadu",
+      district: (document.getElementById("inputDistrict")?.value || "").trim(),
       location: document.getElementById("inputLocation").value,
       familySize: Number(document.getElementById("inputFamilySize").value) || 1,
       monthlySavings: Number(document.getElementById("inputSavings").value) || 250,
@@ -857,6 +869,12 @@
     };
     saveState();
     renderAll();
+  }
+  profileForm.addEventListener("input", readProfileForm);
+  profileForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    readProfileForm();
+    showToast("Profile updated successfully");
   });
 
   document.getElementById("resetProfileBtn").addEventListener("click", () => {

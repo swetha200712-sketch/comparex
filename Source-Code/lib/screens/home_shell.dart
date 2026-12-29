@@ -20,7 +20,11 @@ class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   final Set<String> _compareIds = {'pm-jay', 'pmay'};
   final Set<String> _savedIds = {'pm-jay'};
-  final CitizenProfile _profile = const CitizenProfile();
+  CitizenProfile _profile = const CitizenProfile();
+
+  void _updateProfile(CitizenProfile updated) {
+    setState(() => _profile = updated);
+  }
 
   void _toggleCompare(String id) {
     setState(() {
@@ -79,6 +83,7 @@ class _HomeShellState extends State<HomeShell> {
         profile: _profile,
         savedCount: _savedIds.length,
         compareCount: _compareIds.length,
+        onUpdateProfile: _updateProfile,
       ),
     ];
 
