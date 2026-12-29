@@ -663,6 +663,7 @@
 
     document.getElementById("modalBody").innerHTML = `
       <div class="modal-section">
+        <h4>Purpose</h4>
         <p style="margin:0; font-size:0.94rem;">${s.description}</p>
       </div>
       <div class="modal-section detail-grid">
@@ -672,7 +673,14 @@
         <div class="detail-box"><span>Fee</span><strong>${s.fee}</strong></div>
       </div>
       <div class="modal-section">
-        <h4>Eligibility Check (Your Profile)</h4>
+        <h4>Benefits</h4>
+        <ul class="compare-list">
+          ${s.highlights.map((h) => `<li>${h}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="modal-section">
+        <h4>Eligibility</h4>
+        <p style="margin:0 0 8px; font-size:0.88rem;">${s.eligibility.summary}</p>
         <ul class="compare-list">
           ${elig.checks
             .map(
@@ -689,22 +697,25 @@
         </ul>
       </div>
       <div class="modal-section">
-        <h4>Next-Step Guidance</h4>
+        <h4>Application Procedure</h4>
         <ol class="step-list">
           ${s.nextSteps.map((st) => `<li>${st}</li>`).join("")}
         </ol>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border);">
-        <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Official Portal ↗</a>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-outline btn-sm ${inCompare ? "active" : ""}" id="modalCompareBtn">
-            ${inCompare ? "✓ In Compare" : "+ Add to Compare"}
+          <button class="btn btn-outline btn-sm" id="modalBackBtn">← Back</button>
+          <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Official Portal ↗</a>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-primary btn-sm ${inCompare ? "active" : ""}" id="modalCompareBtn">
+            ${inCompare ? "✓ In Compare" : "+ Compare"}
           </button>
-          <span style="font-size:0.8rem; color:var(--text-muted); align-self:center;">Helpline: ${s.helpline}</span>
         </div>
       </div>
     `;
 
+    document.getElementById("modalBackBtn").addEventListener("click", closeModal);
     document.getElementById("modalCompareBtn").addEventListener("click", () => {
       toggleCompare(s.id);
       openDetailModal(s.id);

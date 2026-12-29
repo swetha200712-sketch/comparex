@@ -7,6 +7,9 @@ class GovernmentScheme {
     required this.category,
     required this.ministry,
     required this.tagline,
+    required this.purpose,
+    required this.benefits,
+    required this.eligibility,
     required this.benefitLabel,
     required this.processingTime,
     required this.applicationMode,
@@ -22,6 +25,9 @@ class GovernmentScheme {
   final String category;
   final String ministry;
   final String tagline;
+  final String purpose;
+  final List<String> benefits;
+  final String eligibility;
   final String benefitLabel;
   final String processingTime;
   final String applicationMode;

@@ -7,6 +7,7 @@ import 'home_screen.dart';
 import 'personal_info_form_screen.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
+import 'scheme_details_screen.dart';
 import 'schemes_screen.dart';
 
 /// Persistent 5-tab navigation shell: Home, Schemes, Compare, Saved, Profile.
@@ -59,56 +60,14 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _showSchemeDetails(GovernmentScheme scheme) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Chip(
-                  label: Text(scheme.category),
-                  side: BorderSide.none,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                ),
-                const SizedBox(height: 6),
-                Text(scheme.name, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 4),
-                Text(scheme.ministry, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 12),
-                Text(scheme.tagline, style: theme.textTheme.bodyMedium),
-                const SizedBox(height: 12),
-                Text('Benefit: ${scheme.benefitLabel}', style: theme.textTheme.titleSmall),
-                Text('Processing: ${scheme.processingTime}', style: theme.textTheme.bodySmall),
-                Text('Application Mode: ${scheme.applicationMode}', style: theme.textTheme.bodySmall),
-                Text('Helpline: ${scheme.helpline}', style: theme.textTheme.bodySmall),
-                const SizedBox(height: 14),
-                Text('Required Documents', style: theme.textTheme.titleSmall),
-                const SizedBox(height: 4),
-                ...scheme.documents.map((doc) => Text('• $doc')),
-                const SizedBox(height: 14),
-                Text('Next Steps', style: theme.textTheme.titleSmall),
-                const SizedBox(height: 4),
-                ...scheme.nextSteps.map((step) => Text('• $step')),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Close'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SchemeDetailsScreen(
+          scheme: scheme,
+          isInitiallyComparing: _compareIds.contains(scheme.id),
+          onToggleCompare: () => _toggleCompare(scheme.id),
+        ),
+      ),
     );
   }
 
