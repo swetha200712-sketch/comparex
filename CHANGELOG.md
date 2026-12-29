@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [af755a1] - 2026-12-29 13:08:00 IST
+
+- **Progression**: `8437912` --> `d59a4e5` --> `af755a1`
+- **Old Commit Hash**: `8437912`
+- **New Commit Hash**: `af755a1`
+- **Timestamp (IST)**: `2026-12-29 13:08:00 IST`
+- **Commit Message**: `feat(saved): persist saved/favourite schemes locally with bookmarks on all cards`
+
+### Progression Summary
+Added `shared_preferences` to `pubspec.yaml` and created `LocalStorageService` (`Source-Code/lib/services/local_storage_service.dart`) to load and save favourite scheme IDs locally on the device.
+Wired `savedIds` and `onToggleSave` into `HomeScreen` so every scheme card displays a working bookmark icon, and wired `onViewDetails` into `SavedScreen`.
+Updated `HomeShell` to hydrate saved schemes on startup and persist changes immediately on toggle (web preview already persists `savedIds` in `localStorage`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [8437912] - 2026-12-29 13:07:00 IST
 
 - **Progression**: `1d69dc5` --> `e6bb8bf` --> `8437912`
