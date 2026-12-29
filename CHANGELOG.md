@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1d69dc5] - 2026-12-29 13:05:00 IST
+
+- **Progression**: `d7c7422` --> `1b22e79` --> `1d69dc5`
+- **Old Commit Hash**: `d7c7422`
+- **New Commit Hash**: `1d69dc5`
+- **Timestamp (IST)**: `2026-12-29 13:05:00 IST`
+- **Commit Message**: `feat(compare): display factual comparison results and key differences`
+
+### Progression Summary
+Added a neutral, factual **Comparison Results** summary card in `CompareScreen` (`compare_screen.dart`) showing which selected schemes match the user's entered details (`Eligible`, `Needs Verification`, `Not Eligible`) and summarizing key differences in benefits/assistance, eligibility, required documents, and application mode — with no unsupported recommendations.
+Added subtle `"Differs"` badges and row highlighting inside the comparison table whenever values differ across the selected schemes.
+Replaced the old recommendation banner in the web preview (`app.js`) with the same neutral **Comparison Results** and **Key Differences** panel.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [d7c7422] - 2026-12-29 13:01:00 IST
 
 - **Progression**: `e3a0ac1` --> `19067df` --> `d7c7422`
