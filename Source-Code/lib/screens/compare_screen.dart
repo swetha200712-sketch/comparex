@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/scheme.dart';
 import '../services/eligibility_service.dart';
+import '../services/local_storage_service.dart';
 
 /// Mobile-friendly side-by-side comparison screen showing:
 /// 1. Factual Comparison Results & Key Differences (no unsupported recommendations)
@@ -14,12 +15,18 @@ class CompareScreen extends StatelessWidget {
     this.profile = const CitizenProfile(),
     this.onRemoveScheme,
     this.onBrowseSchemes,
+    this.comparisonHistory = const [],
+    this.onRestoreHistory,
+    this.onClearHistory,
   });
 
   final List<GovernmentScheme> selectedSchemes;
   final CitizenProfile profile;
   final ValueChanged<String>? onRemoveScheme;
   final VoidCallback? onBrowseSchemes;
+  final List<ComparisonHistoryEntry> comparisonHistory;
+  final ValueChanged<ComparisonHistoryEntry>? onRestoreHistory;
+  final VoidCallback? onClearHistory;
 
   Color _statusBg(EligibilityStatus status) {
     switch (status) {
@@ -473,6 +480,59 @@ class CompareScreen extends StatelessWidget {
                 ? 'Add Another Scheme'
                 : 'Change / Add 3rd Scheme'),
           ),
+
+        if (comparisonHistory.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.history_rounded,
+                          size: 20, color: colorScheme.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Comparison History (Saved Locally)',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (onClearHistory != null)
+                        TextButton(
+                          onPressed: onClearHistory,
+                          child: const Text('Clear'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  ...comparisonHistory.take(5).map((entry) {
+                    final dt = entry.timestamp;
+                    final dateLabel =
+                        '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} '
+                        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.compare_arrows_rounded,
+                          size: 18, color: colorScheme.primary),
+                      title: Text(entry.schemeNames.join(' vs ')),
+                      subtitle: Text(dateLabel, style: theme.textTheme.bodySmall),
+                      trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+                      onTap: onRestoreHistory != null
+                          ? () => onRestoreHistory!(entry)
+                          : null,
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

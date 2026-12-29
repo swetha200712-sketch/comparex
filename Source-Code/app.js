@@ -32,6 +32,7 @@
           theme: parsed.theme || "light",
           compareIds: Array.isArray(parsed.compareIds) ? parsed.compareIds.slice(0, 3) : ["pm-jay", "pmay"],
           savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : ["pm-jay"],
+          comparisonHistory: Array.isArray(parsed.comparisonHistory) ? parsed.comparisonHistory.slice(0, 10) : [],
           checkedDocs: parsed.checkedDocs && typeof parsed.checkedDocs === "object" ? parsed.checkedDocs : {},
           highlightDiff: Boolean(parsed.highlightDiff),
           profile: { ...defaultProfile, ...(parsed.profile || {}) }
@@ -47,6 +48,7 @@
       theme: "light",
       compareIds: ["pm-jay", "pmay"],
       savedIds: ["pm-jay"],
+      comparisonHistory: [],
       checkedDocs: {},
       highlightDiff: false,
       profile: { ...defaultProfile }
@@ -63,6 +65,7 @@
           theme: state.theme,
           compareIds: state.compareIds,
           savedIds: state.savedIds,
+          comparisonHistory: state.comparisonHistory,
           checkedDocs: state.checkedDocs,
           highlightDiff: state.highlightDiff,
           profile: state.profile
@@ -167,8 +170,60 @@
     btn.textContent = state.theme === "dark" ? "☀️" : "🌙";
   }
 
+  function recordComparisonHistory() {
+    if (state.compareIds.length < 2) return;
+    const selected = state.compareIds.map(getSchemeById).filter(Boolean);
+    if (selected.length < 2) return;
+    const sig = selected.map((s) => s.id).join(",");
+    if (state.comparisonHistory.length && state.comparisonHistory[0].ids.join(",") === sig) {
+      return;
+    }
+    state.comparisonHistory = [
+      {
+        ids: selected.map((s) => s.id),
+        names: selected.map((s) => s.shortName),
+        at: new Date().toLocaleString()
+      },
+      ...state.comparisonHistory
+    ].slice(0, 10);
+    saveState();
+  }
+
+  function renderComparisonHistory() {
+    const card = document.getElementById("compareHistoryCard");
+    const list = document.getElementById("compareHistoryList");
+    if (!card || !list) return;
+    if (!state.comparisonHistory.length) {
+      card.style.display = "none";
+      return;
+    }
+    card.style.display = "block";
+    list.innerHTML = state.comparisonHistory
+      .map(
+        (h, idx) => `
+        <button type="button" class="btn btn-outline btn-sm" style="justify-content:space-between; border-radius:12px;" data-history-idx="${idx}">
+          <span>${h.names.join(" vs ")}</span>
+          <span style="font-size:0.74rem; color:var(--text-muted);">${h.at}</span>
+        </button>
+      `
+      )
+      .join("");
+    list.querySelectorAll("[data-history-idx]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const entry = state.comparisonHistory[Number(btn.getAttribute("data-history-idx"))];
+        if (!entry) return;
+        state.compareIds = entry.ids.slice(0, 3);
+        saveState();
+        renderAll();
+      })
+    );
+  }
+
   function setView(viewName) {
     state.view = viewName;
+    if (viewName === "compare") {
+      recordComparisonHistory();
+    }
     document.querySelectorAll(".view-panel").forEach((panel) => {
       panel.classList.toggle("active", panel.id === `view-${viewName}`);
     });
@@ -965,6 +1020,7 @@
     renderSchemesList();
     renderSavedList();
     renderCompare();
+    renderComparisonHistory();
     renderCalculator();
     renderGuide();
   }
@@ -1268,6 +1324,13 @@
     });
     renderNotifications();
   }
+
+  document.getElementById("clearHistoryBtn")?.addEventListener("click", () => {
+    state.comparisonHistory = [];
+    saveState();
+    renderComparisonHistory();
+    showToast("Comparison history cleared");
+  });
 
   // Boot
   applyTheme();

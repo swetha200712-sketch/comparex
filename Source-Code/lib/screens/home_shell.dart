@@ -23,9 +23,10 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
-  final Set<String> _compareIds = {'pm-jay', 'pmay'};
+  Set<String> _compareIds = {'pm-jay', 'pmay'};
   Set<String> _savedIds = {'pm-jay'};
   CitizenProfile _profile = const CitizenProfile();
+  List<ComparisonHistoryEntry> _comparisonHistory = [];
   final List<AppNotification> _notifications = [
     AppNotification(
       id: 'n1',
@@ -89,19 +90,65 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    _loadSavedSchemes();
+    _loadLocalData();
   }
 
-  Future<void> _loadSavedSchemes() async {
-    final loaded = await LocalStorageService.loadSavedSchemes(
+  Future<void> _loadLocalData() async {
+    final saved = await LocalStorageService.loadSavedSchemes(
       fallback: const {'pm-jay'},
     );
+    final compare = await LocalStorageService.loadCompareIds(
+      fallback: const {'pm-jay', 'pmay'},
+    );
+    final profile = await LocalStorageService.loadProfile();
+    final history = await LocalStorageService.loadComparisonHistory();
     if (!mounted) return;
-    setState(() => _savedIds = loaded);
+    setState(() {
+      _savedIds = saved;
+      _compareIds = compare;
+      _profile = profile;
+      _comparisonHistory = history;
+    });
+  }
+
+  void _recordComparisonHistory() {
+    if (_compareIds.length < 2) return;
+    final schemes = kGovernmentSchemes.where((s) => _compareIds.contains(s.id)).toList();
+    if (schemes.length < 2) return;
+    final ids = schemes.map((s) => s.id).toList();
+    final names = schemes.map((s) => s.shortName).toList();
+    final sig = ids.join(',');
+    if (_comparisonHistory.isNotEmpty &&
+        _comparisonHistory.first.schemeIds.join(',') == sig) {
+      return;
+    }
+    final entry = ComparisonHistoryEntry(
+      schemeIds: ids,
+      schemeNames: names,
+      timestamp: DateTime.now(),
+    );
+    setState(() {
+      _comparisonHistory = [entry, ..._comparisonHistory].take(15).toList();
+    });
+    LocalStorageService.saveComparisonHistory(_comparisonHistory);
+  }
+
+  void _restoreComparisonHistory(ComparisonHistoryEntry entry) {
+    setState(() {
+      _compareIds = entry.schemeIds.take(3).toSet();
+      _selectedIndex = 2;
+    });
+    LocalStorageService.saveCompareIds(_compareIds);
+  }
+
+  void _clearComparisonHistory() {
+    setState(() => _comparisonHistory = []);
+    LocalStorageService.saveComparisonHistory(_comparisonHistory);
   }
 
   void _updateProfile(CitizenProfile updated) {
     setState(() => _profile = updated);
+    LocalStorageService.saveProfile(updated);
   }
 
   void _toggleCompare(String id) {
@@ -112,6 +159,7 @@ class _HomeShellState extends State<HomeShell> {
         _compareIds.add(id);
       }
     });
+    LocalStorageService.saveCompareIds(_compareIds);
   }
 
   void _toggleSave(String id) {
@@ -160,8 +208,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _navigateToTab(int index) {
-    if (index == 2 && _selectedIndex == 0) {
-      // Keep Compare tab mapped cleanly to index 2
+    if (index == 2) {
+      _recordComparisonHistory();
     }
     setState(() => _selectedIndex = index);
   }
@@ -199,6 +247,9 @@ class _HomeShellState extends State<HomeShell> {
         profile: _profile,
         onRemoveScheme: _toggleCompare,
         onBrowseSchemes: () => _navigateToTab(1),
+        comparisonHistory: _comparisonHistory,
+        onRestoreHistory: _restoreComparisonHistory,
+        onClearHistory: _clearComparisonHistory,
       ),
       SavedScreen(
         savedSchemes: savedSchemes,
