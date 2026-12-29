@@ -1092,8 +1092,8 @@ select {
   background: var(--surface);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 6px 8px;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 4px;
 }
 
 .bottom-nav button {

@@ -76,12 +76,15 @@
       </div>
 
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <button class="nav-pill active" data-view="explore">Explore</button>
+        <button class="nav-pill active" data-view="explore">Home</button>
+        <button class="nav-pill" data-view="schemes">Schemes</button>
         <button class="nav-pill" data-view="compare">
           Compare <span class="badge-count" id="desktopCompareCount">0</span>
         </button>
-        <button class="nav-pill" data-view="calculator">Eligibility</button>
-        <button class="nav-pill" data-view="guide">Guide &amp; Checklist</button>
+        <button class="nav-pill" data-view="saved">
+          Saved <span class="badge-count" id="desktopSavedCount">0</span>
+        </button>
+        <button class="nav-pill" data-view="calculator">Profile</button>
       </nav>
 
       <div class="header-actions">
@@ -147,6 +150,29 @@
       </div>
 
       <div class="scheme-grid" id="schemeGrid"></div>
+    </section>
+
+    <!-- SCHEMES VIEW -->
+    <section id="view-schemes" class="view-panel" aria-label="All government schemes">
+      <div class="section-header">
+        <div>
+          <h2>All Government Schemes</h2>
+          <p>Browse every scheme in one organized list, save favorites, or add up to 3 to compare.</p>
+        </div>
+      </div>
+      <div class="scheme-grid" id="allSchemesGrid"></div>
+    </section>
+
+    <!-- SAVED VIEW -->
+    <section id="view-saved" class="view-panel" aria-label="Saved schemes">
+      <div class="section-header">
+        <div>
+          <h2>Saved Schemes</h2>
+          <p>Your shortlisted schemes for quick comparison, documents, and next steps.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" data-go-view="guide">Open Document Guide</button>
+      </div>
+      <div class="scheme-grid" id="savedSchemesGrid"></div>
     </section>
 
     <!-- COMPARE VIEW -->
@@ -287,23 +313,27 @@
     </footer>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (5 sections: Home, Schemes, Compare, Saved, Profile) -->
   <nav class="bottom-nav" aria-label="Mobile navigation">
     <button class="active" data-view="explore">
-      <span class="nav-icon" aria-hidden="true">🧭</span>
-      <span>Explore</span>
+      <span class="nav-icon" aria-hidden="true">🏠</span>
+      <span>Home</span>
+    </button>
+    <button data-view="schemes">
+      <span class="nav-icon" aria-hidden="true">📑</span>
+      <span>Schemes</span>
     </button>
     <button data-view="compare">
       <span class="nav-icon" aria-hidden="true">⚖️</span>
       <span>Compare (<span id="mobileCompareCount">0</span>)</span>
     </button>
-    <button data-view="calculator">
-      <span class="nav-icon" aria-hidden="true">🧮</span>
-      <span>Eligibility</span>
+    <button data-view="saved">
+      <span class="nav-icon" aria-hidden="true">🔖</span>
+      <span>Saved (<span id="mobileSavedCount">0</span>)</span>
     </button>
-    <button data-view="guide">
-      <span class="nav-icon" aria-hidden="true">📋</span>
-      <span>Guide</span>
+    <button data-view="calculator">
+      <span class="nav-icon" aria-hidden="true">👤</span>
+      <span>Profile</span>
     </button>
   </nav>
 

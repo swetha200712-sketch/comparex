@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_constants.dart';
 import '../data/schemes_data.dart';
+import '../models/scheme.dart';
 import 'compare_screen.dart';
-import 'eligibility_screen.dart';
-import 'guide_screen.dart';
 import 'home_screen.dart';
+import 'profile_screen.dart';
+import 'saved_screen.dart';
+import 'schemes_screen.dart';
 
+/// Persistent 5-tab navigation shell: Home, Schemes, Compare, Saved, Profile.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -16,6 +19,8 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   final Set<String> _compareIds = {'pm-jay', 'pmay'};
+  final Set<String> _savedIds = {'pm-jay'};
+  final CitizenProfile _profile = const CitizenProfile();
 
   void _toggleCompare(String id) {
     setState(() {
@@ -27,14 +32,26 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  void _toggleSave(String id) {
+    setState(() {
+      if (_savedIds.contains(id)) {
+        _savedIds.remove(id);
+      } else {
+        _savedIds.add(id);
+      }
+    });
+  }
+
   void _navigateToTab(int index) {
     setState(() => _selectedIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
-    final selectedSchemes =
+    final compareSchemes =
         kGovernmentSchemes.where((s) => _compareIds.contains(s.id)).toList();
+    final savedSchemes =
+        kGovernmentSchemes.where((s) => _savedIds.contains(s.id)).toList();
 
     final screens = [
       HomeScreen(
@@ -43,9 +60,26 @@ class _HomeShellState extends State<HomeShell> {
         onToggleCompare: _toggleCompare,
         onNavigateToTab: _navigateToTab,
       ),
-      CompareScreen(selectedSchemes: selectedSchemes),
-      const EligibilityScreen(),
-      GuideScreen(schemes: kGovernmentSchemes),
+      SchemesScreen(
+        schemes: kGovernmentSchemes,
+        compareIds: _compareIds,
+        savedIds: _savedIds,
+        onToggleCompare: _toggleCompare,
+        onToggleSave: _toggleSave,
+      ),
+      CompareScreen(selectedSchemes: compareSchemes),
+      SavedScreen(
+        savedSchemes: savedSchemes,
+        compareIds: _compareIds,
+        onToggleCompare: _toggleCompare,
+        onToggleSave: _toggleSave,
+        onBrowseSchemes: () => _navigateToTab(1),
+      ),
+      ProfileScreen(
+        profile: _profile,
+        savedCount: _savedIds.length,
+        compareCount: _compareIds.length,
+      ),
     ];
 
     return Scaffold(
@@ -68,6 +102,11 @@ class _HomeShellState extends State<HomeShell> {
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Home',
           ),
+          const NavigationDestination(
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view_rounded),
+            label: 'Schemes',
+          ),
           NavigationDestination(
             icon: Badge(
               label: Text('${_compareIds.length}'),
@@ -75,19 +114,27 @@ class _HomeShellState extends State<HomeShell> {
             ),
             selectedIcon: Badge(
               label: Text('${_compareIds.length}'),
-              child: const Icon(Icons.compare_arrows),
+              child: const Icon(Icons.compare_arrows_rounded),
             ),
             label: 'Compare',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.calculate_outlined),
-            selectedIcon: Icon(Icons.calculate),
-            label: 'Eligibility',
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: _savedIds.isNotEmpty,
+              label: Text('${_savedIds.length}'),
+              child: const Icon(Icons.bookmark_border_rounded),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: _savedIds.isNotEmpty,
+              label: Text('${_savedIds.length}'),
+              child: const Icon(Icons.bookmark_rounded),
+            ),
+            label: 'Saved',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.checklist_outlined),
-            selectedIcon: Icon(Icons.checklist),
-            label: 'Guide',
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
           ),
         ],
       ),

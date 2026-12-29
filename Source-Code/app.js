@@ -179,6 +179,10 @@
   function updateCounts() {
     document.getElementById("desktopCompareCount").textContent = state.compareIds.length;
     document.getElementById("mobileCompareCount").textContent = state.compareIds.length;
+    const dSaved = document.getElementById("desktopSavedCount");
+    const mSaved = document.getElementById("mobileSavedCount");
+    if (dSaved) dSaved.textContent = state.savedIds.length;
+    if (mSaved) mSaved.textContent = state.savedIds.length;
     document.getElementById("statTotalSchemes").textContent = schemes.length;
     document.getElementById("statSavedCount").textContent = state.savedIds.length;
     const eligibleCount = schemes.filter(
@@ -704,9 +708,92 @@
     document.getElementById("detailModal").classList.remove("open");
   }
 
+  function buildSchemeCardHtml(s) {
+    const elig = evaluateEligibility(s, state.profile);
+    const calc = s.calculateBenefit(state.profile);
+    const inCompare = state.compareIds.includes(s.id);
+    const isSaved = state.savedIds.includes(s.id);
+
+    return `
+      <article class="scheme-card">
+        <div class="card-top">
+          <div class="tag-row">
+            <span class="badge badge-cat">${s.category}</span>
+            <span class="badge ${statusBadgeClass(elig.status)}">${elig.label}</span>
+          </div>
+          <button class="bookmark-btn ${isSaved ? "saved" : ""}" data-save="${s.id}" title="${isSaved ? "Remove from Saved" : "Save scheme"}" aria-label="Save ${s.shortName}">
+            ${isSaved ? "★" : "☆"}
+          </button>
+        </div>
+        <div>
+          <h3>${s.name}</h3>
+          <p class="scheme-tagline">${s.tagline}</p>
+        </div>
+        <div class="benefit-strip">
+          <div>
+            <div class="label">Estimated Value</div>
+            <div class="value">${calc.primaryValue}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="label">Processing</div>
+            <strong style="font-size:0.84rem;">${s.processingTime}</strong>
+          </div>
+        </div>
+        <div class="meta-line">
+          <span>🏛️ ${s.level}</span>
+          <span>📄 ${s.documents.length} docs</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" data-detail="${s.id}">View Details</button>
+          <button class="btn btn-outline btn-sm ${inCompare ? "active" : ""}" data-compare="${s.id}">
+            ${inCompare ? "✓ Comparing" : "+ Compare"}
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function wireSchemeCardActions(container) {
+    container.querySelectorAll("[data-compare]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleCompare(btn.getAttribute("data-compare")))
+    );
+    container.querySelectorAll("[data-save]").forEach((btn) =>
+      btn.addEventListener("click", () => toggleSave(btn.getAttribute("data-save")))
+    );
+    container.querySelectorAll("[data-detail]").forEach((btn) =>
+      btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-detail")))
+    );
+  }
+
+  function renderSchemesList() {
+    const el = document.getElementById("allSchemesGrid");
+    if (!el) return;
+    el.innerHTML = schemes.map(buildSchemeCardHtml).join("");
+    wireSchemeCardActions(el);
+  }
+
+  function renderSavedList() {
+    const el = document.getElementById("savedSchemesGrid");
+    if (!el) return;
+    const saved = state.savedIds.map(getSchemeById).filter(Boolean);
+    if (!saved.length) {
+      el.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <h3>No saved schemes yet</h3>
+          <p>Tap the star icon on any scheme card to save it here for quick access.</p>
+        </div>
+      `;
+      return;
+    }
+    el.innerHTML = saved.map(buildSchemeCardHtml).join("");
+    wireSchemeCardActions(el);
+  }
+
   function renderAll() {
     updateCounts();
     renderExplore();
+    renderSchemesList();
+    renderSavedList();
     renderCompare();
     renderCalculator();
     renderGuide();

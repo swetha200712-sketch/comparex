@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 import '../models/scheme.dart';
 
-/// Reusable card displaying a government scheme summary.
+/// Reusable card displaying a government scheme summary with compare & save actions.
 class SchemeCard extends StatelessWidget {
   const SchemeCard({
     super.key,
     required this.scheme,
     required this.isComparing,
     required this.onToggleCompare,
+    this.isSaved = false,
+    this.onToggleSave,
   });
 
   final GovernmentScheme scheme;
   final bool isComparing;
+  final bool isSaved;
   final VoidCallback onToggleCompare;
+  final VoidCallback? onToggleSave;
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +41,20 @@ class SchemeCard extends StatelessWidget {
                   scheme.processingTime,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                if (onToggleSave != null) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    icon: Icon(
+                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                      color: isSaved ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                    ),
+                    tooltip: isSaved ? 'Remove from Saved' : 'Save scheme',
+                    onPressed: onToggleSave,
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               scheme.name,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
