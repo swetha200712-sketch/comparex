@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e220cbd] - 2026-12-29 15:54:00 IST
+
+- **Progression**: `89a6f78` --> `adaae35` --> `e220cbd`
+- **Old Commit Hash**: `89a6f78`
+- **New Commit Hash**: `e220cbd`
+- **Timestamp (IST)**: `2026-12-29 15:54:00 IST`
+- **Commit Message**: `fix(test): fix widget test assertions and compare-limit sync bug`
+
+### Progression Summary
+Fixed `test/widget_test.dart` assertions to match updated UI labels (`Government Schemes` instead of `All Government Schemes`, `findsWidgets` for `Saved`/`Compare` which also appear in Home quick actions) and expanded test coverage across Welcome, Schemes, Compare, Saved, and Profile tabs.
+Fixed a state-sync bug in `SchemeDetailsScreen` (`scheme_details_screen.dart`) and `HomeShell` (`home_shell.dart`) where tapping Compare with 3 schemes already selected falsely flipped the button to "Added to Compare"; `onToggleCompare` now returns the true membership state and displays a clear 3-scheme limit message.
+Ran static audit on all 21 Dart files (0 brace/paren balance errors, 0 missing relative imports) and verified web preview JS syntax and scheme calculators (8 schemes, 8 categories).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [89a6f78] - 2026-12-29 15:51:00 IST
 
 - **Progression**: `c41c430` --> `a7bcc40` --> `89a6f78`
