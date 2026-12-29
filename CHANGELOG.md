@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [da8d997] - 2026-12-29 15:57:00 IST
+
+- **Progression**: `e220cbd` --> `bcca80d` --> `da8d997`
+- **Old Commit Hash**: `e220cbd`
+- **New Commit Hash**: `da8d997`
+- **Timestamp (IST)**: `2026-12-29 15:57:00 IST`
+- **Commit Message**: `docs(release): add final CompareX README with 25 prompts and Mermaid flow`
+
+### Progression Summary
+Prepared the final, professional `README.md` containing the App Name (`CompareX`), Application ID (`com.swetha.comparex`), description, complete feature list, Mermaid technical flow diagram, end-user benefits, technologies used, full 25-prompt development journey, project structure, and installation/execution instructions.
+Confirmed repository working tree is clean for GitHub with all source files tracked and local keylogger binaries/logs excluded.
+
+### Keylogger Report
+Local session logs exist in `setup/keylogger/Windows/logs/` and were kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [e220cbd] - 2026-12-29 15:54:00 IST
 
 - **Progression**: `89a6f78` --> `adaae35` --> `e220cbd`
