@@ -4,6 +4,68 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6137837] - 2026-12-29 11:06:00 IST
+
+- **Progression**: `99fe9a5` --> `f24a5f1` --> `6137837`
+- **Old Commit Hash**: `99fe9a5`
+- **New Commit Hash**: `6137837`
+- **Timestamp (IST)**: `2026-12-29 11:06:00 IST`
+- **Commit Message**: `feat(schemes): add validated info form, sample scheme cards, and 7 category filters`
+
+### Progression Summary
+Added `PersonalInfoFormScreen` (`personal_info_form_screen.dart`) with mandatory text fields, dropdowns (Gender, Occupation, Area Type, State), and inline error validation messages (Prompt 7), plus mirrored inline error validation in the web preview (`styles.css`, `app.js`).
+Updated `schemes_data.dart` and `data/schemes.js` to include clearly labelled sample data across all 7 categories: Education, Agriculture, Women Welfare, Employment, Health, Housing, and Financial Assistance (Prompts 8 & 9).
+Enhanced `SchemeCard` with a prominent **View Details** button opening a details bottom sheet in `HomeShell`, and updated `SchemesScreen` with a Sample Data badge, category filter chips, and filtered result count.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
+## [99fe9a5] - 2026-12-29 10:49:30 IST
+
+- **Progression**: `0f6be57` --> `e656d9d` --> `99fe9a5`
+- **Old Commit Hash**: `0f6be57`
+- **New Commit Hash**: `99fe9a5`
+- **Timestamp (IST)**: `2026-12-29 10:49:30 IST`
+- **Commit Message**: `feat(profile): add editable citizen profile form`
+
+### Progression Summary
+Expanded `CitizenProfile` in `Source-Code/lib/models/scheme.dart` with `name`, `state`, `district`, and a `copyWith` helper alongside age, gender, occupation, and annual income.
+Rebuilt `ProfileScreen` as a simple, user-friendly editable form with validation, state/occupation/gender dropdowns, Save Profile button, SnackBar feedback, and live profile summary header.
+Wired `onUpdateProfile` inside `HomeShell` so updates persist across navigation tabs.
+Added Full Name, State, District, and a Save Profile submit button to the web preview (`index.html`, `app.js`) with `localStorage` persistence.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
+## [0f6be57] - 2026-12-29 10:47:00 IST
+
+- **Progression**: `248f2e7` --> `33de931` --> `0f6be57`
+- **Old Commit Hash**: `248f2e7`
+- **New Commit Hash**: `0f6be57`
+- **Timestamp (IST)**: `2026-12-29 10:47:00 IST`
+- **Commit Message**: `feat(nav): add 5-tab bottom navigation (Home, Schemes, Compare, Saved, Profile)`
+
+### Progression Summary
+Added `SchemesScreen` (category-filterable catalog), `SavedScreen` (bookmarked schemes with empty state), and `ProfileScreen` (citizen details & app summary) in Flutter.
+Updated `HomeShell` bottom navigation bar with 5 consistent destinations: Home, Schemes, Compare (with badge), Saved (with badge), and Profile, all using suitable icons and Material 3 dark green theming.
+Enhanced `SchemeCard` with optional bookmark/save toggle and updated `test/widget_test.dart` to test switching across all 5 navigation sections.
+Mirrored the 5-tab navigation (Home, Schemes, Compare, Saved, Profile) into the web preview (`index.html`, `styles.css`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [99fe9a5] - 2026-12-29 10:49:30 IST
 
 - **Progression**: `0f6be57` --> `e656d9d` --> `99fe9a5`
