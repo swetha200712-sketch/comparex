@@ -226,6 +226,8 @@ class _SchemesScreenState extends State<SchemesScreen> {
                   children: [
                     Text(
                       '$selectedCount selected',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall?.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w700,
@@ -235,6 +237,8 @@ class _SchemesScreenState extends State<SchemesScreen> {
                       canCompare
                           ? 'Ready to compare side-by-side (max 3)'
                           : 'Select at least 2 schemes to compare',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],

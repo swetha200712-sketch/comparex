@@ -51,20 +51,27 @@ class SchemeCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                 ],
-                Chip(
-                  label: Text(scheme.category),
-                  visualDensity: VisualDensity.compact,
-                  backgroundColor: colorScheme.primaryContainer,
-                  side: BorderSide.none,
+                Flexible(
+                  child: Chip(
+                    label: Text(
+                      scheme.category,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    backgroundColor: colorScheme.primaryContainer,
+                    side: BorderSide.none,
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Text(
                   scheme.processingTime,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                if (onToggleSave != null) ...[
-                  const SizedBox(width: 4),
+                if (onToggleSave != null)
                   IconButton(
+                    visualDensity: VisualDensity.compact,
                     icon: Icon(
                       isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                       color: isSaved ? colorScheme.primary : colorScheme.onSurfaceVariant,
@@ -72,7 +79,6 @@ class SchemeCard extends StatelessWidget {
                     tooltip: isSaved ? 'Remove from Saved' : 'Save scheme',
                     onPressed: onToggleSave,
                   ),
-                ],
               ],
             ),
             const SizedBox(height: 6),
@@ -98,18 +104,17 @@ class SchemeCard extends StatelessWidget {
                   ),
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (onViewDetails != null) ...[
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      onPressed: onViewDetails,
-                      icon: const Icon(Icons.visibility_outlined, size: 18),
-                      label: const Text('View Details'),
-                    ),
+                if (onViewDetails != null)
+                  ElevatedButton.icon(
+                    onPressed: onViewDetails,
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
+                    label: const Text('View Details'),
                   ),
-                  const SizedBox(width: 8),
-                ],
                 OutlinedButton.icon(
                   onPressed: onToggleCompare,
                   icon: Icon(

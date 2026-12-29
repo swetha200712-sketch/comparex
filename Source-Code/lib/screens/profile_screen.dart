@@ -216,37 +216,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.badge_outlined),
                   title: const Text('Full Name'),
-                  trailing: Text(p.name.isEmpty ? 'Not set' : p.name),
+                  subtitle: Text(
+                    p.name.isEmpty ? 'Not set' : p.name,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.cake_outlined),
                   title: const Text('Age'),
-                  trailing: Text('${p.age} yrs'),
+                  subtitle: Text('${p.age} yrs'),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.wc_rounded),
                   title: const Text('Gender'),
-                  trailing: Text(p.gender),
+                  subtitle: Text(p.gender),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.work_outline_rounded),
                   title: const Text('Occupation'),
-                  trailing: Text(p.occupation),
+                  subtitle: Text(p.occupation),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.currency_rupee_rounded),
                   title: const Text('Annual Income'),
-                  trailing: Text('₹${p.annualIncome.toStringAsFixed(0)}'),
+                  subtitle: Text('₹${p.annualIncome.toStringAsFixed(0)}'),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.map_outlined),
                   title: const Text('State & District'),
-                  trailing: Text(locationSummary),
+                  subtitle: Text(
+                    locationSummary,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 if (widget.onOpenPersonalInfoForm != null) ...[
                   const Divider(height: 1),
