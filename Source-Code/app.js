@@ -1165,6 +1165,99 @@
     });
   }
 
+  // Notifications & Reminders (Sample initial reminders)
+  let notifications = [
+    {
+      id: "n1",
+      title: "PM-JAY e-KYC Reminder",
+      message: "Complete Aadhaar e-KYC and keep your Ration Card ready for your saved PM-JAY scheme.",
+      type: "Reminder",
+      time: "Today",
+      read: false
+    },
+    {
+      id: "n2",
+      title: "NSP Scholarship Window",
+      message: "Sample update: One-Time Registration (OTR) is required before submitting scholarship forms.",
+      type: "Update",
+      time: "2 days ago",
+      read: false
+    },
+    {
+      id: "n3",
+      title: "Document Checklist Check",
+      message: "Confirm your Income Certificate and Address Proof are up to date.",
+      type: "Reminder",
+      time: "This week",
+      read: true
+    }
+  ];
+
+  function renderNotifications() {
+    const badge = document.getElementById("notifBadge");
+    const listEl = document.getElementById("notifList");
+    const unread = notifications.filter((n) => !n.read).length;
+    if (badge) {
+      badge.textContent = unread;
+      badge.style.display = unread > 0 ? "inline-grid" : "none";
+    }
+    if (!listEl) return;
+    if (!notifications.length) {
+      listEl.innerHTML = `<div class="empty-state"><h3>All Caught Up</h3><p>No active reminders or notifications.</p></div>`;
+      return;
+    }
+    listEl.innerHTML = notifications
+      .map(
+        (n) => `
+        <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:8px; background:${n.read ? "var(--surface)" : "var(--primary-soft)"}; display:flex; justify-content:space-between; gap:10px;">
+          <div style="cursor:pointer;" data-read-notif="${n.id}">
+            <strong>${n.read ? "" : "• "}${n.title}</strong>
+            <p style="margin:3px 0; font-size:0.83rem; color:var(--text-muted);">${n.message}</p>
+            <span style="font-size:0.74rem; font-weight:700; color:var(--primary);">${n.type} • ${n.time}</span>
+          </div>
+          <button class="icon-btn" style="width:30px; height:30px; font-size:0.8rem; flex-shrink:0;" data-del-notif="${n.id}" aria-label="Dismiss">✕</button>
+        </div>
+      `
+      )
+      .join("");
+    listEl.querySelectorAll("[data-read-notif]").forEach((el) =>
+      el.addEventListener("click", () => {
+        const item = notifications.find((n) => n.id === el.getAttribute("data-read-notif"));
+        if (item) item.read = true;
+        renderNotifications();
+      })
+    );
+    listEl.querySelectorAll("[data-del-notif]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        notifications = notifications.filter((n) => n.id !== btn.getAttribute("data-del-notif"));
+        renderNotifications();
+      })
+    );
+  }
+
+  const notifBtn = document.getElementById("notifBtn");
+  const notifModal = document.getElementById("notifModal");
+  if (notifBtn && notifModal) {
+    notifBtn.addEventListener("click", () => {
+      renderNotifications();
+      notifModal.classList.add("open");
+    });
+    document.getElementById("closeNotifModalBtn")?.addEventListener("click", () => notifModal.classList.remove("open"));
+    notifModal.addEventListener("click", (e) => {
+      if (e.target.id === "notifModal") notifModal.classList.remove("open");
+    });
+    document.getElementById("markAllNotifBtn")?.addEventListener("click", () => {
+      notifications.forEach((n) => (n.read = true));
+      renderNotifications();
+    });
+    document.getElementById("clearAllNotifBtn")?.addEventListener("click", () => {
+      notifications = [];
+      renderNotifications();
+      showToast("All reminders cleared");
+    });
+    renderNotifications();
+  }
+
   // Boot
   applyTheme();
   syncProfileInputs();

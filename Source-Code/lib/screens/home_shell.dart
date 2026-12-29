@@ -6,6 +6,7 @@ import '../services/local_storage_service.dart';
 import 'compare_screen.dart';
 import 'eligibility_screen.dart';
 import 'home_screen.dart';
+import 'notifications_screen.dart';
 import 'personal_info_form_screen.dart';
 import 'profile_screen.dart';
 import 'saved_screen.dart';
@@ -25,6 +26,65 @@ class _HomeShellState extends State<HomeShell> {
   final Set<String> _compareIds = {'pm-jay', 'pmay'};
   Set<String> _savedIds = {'pm-jay'};
   CitizenProfile _profile = const CitizenProfile();
+  final List<AppNotification> _notifications = [
+    AppNotification(
+      id: 'n1',
+      title: 'PM-JAY e-KYC Reminder',
+      message: 'Complete Aadhaar e-KYC and keep your Ration Card ready for your saved PM-JAY scheme.',
+      type: 'Reminder',
+      timeLabel: 'Today',
+    ),
+    AppNotification(
+      id: 'n2',
+      title: 'NSP Scholarship Window',
+      message: 'Sample update: One-Time Registration (OTR) is typically required before submitting scholarship forms.',
+      type: 'Update',
+      timeLabel: '2 days ago',
+    ),
+    AppNotification(
+      id: 'n3',
+      title: 'Document Checklist Check',
+      message: 'Verify your Income Certificate and Address Proof are up to date before applying for housing or credit schemes.',
+      type: 'Reminder',
+      timeLabel: 'This week',
+      isRead: true,
+    ),
+  ];
+
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (ctx, setModalState) => NotificationsScreen(
+            notifications: _notifications,
+            onMarkRead: (id) {
+              setState(() {
+                final item = _notifications.where((n) => n.id == id);
+                if (item.isNotEmpty) item.first.isRead = true;
+              });
+              setModalState(() {});
+            },
+            onMarkAllRead: () {
+              setState(() {
+                for (final n in _notifications) {
+                  n.isRead = true;
+                }
+              });
+              setModalState(() {});
+            },
+            onDismiss: (id) {
+              setState(() => _notifications.removeWhere((n) => n.id == id));
+              setModalState(() {});
+            },
+            onClearAll: () {
+              setState(() => _notifications.clear());
+              setModalState(() {});
+            },
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -166,6 +226,17 @@ class _HomeShellState extends State<HomeShell> {
             Text(AppConstants.appTagline, style: TextStyle(fontSize: 12)),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Notifications & Reminders',
+            onPressed: _openNotifications,
+            icon: Badge(
+              isLabelVisible: _notifications.any((n) => !n.isRead),
+              label: Text('${_notifications.where((n) => !n.isRead).length}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+        ],
       ),
       body: screens[_selectedIndex],
       bottomNavigationBar: NavigationBar(

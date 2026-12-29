@@ -88,6 +88,10 @@
       </nav>
 
       <div class="header-actions">
+        <button class="icon-btn" id="notifBtn" title="Notifications & Reminders" aria-label="Notifications" style="position:relative;">
+          🔔
+          <span class="badge-count" id="notifBadge" style="position:absolute; top:-4px; right:-4px; min-width:17px; height:17px; font-size:0.65rem; padding:0 4px;">2</span>
+        </button>
         <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
       </div>
     </div>
@@ -399,6 +403,24 @@
         <button class="icon-btn" id="closeModalBtn" aria-label="Close details">✕</button>
       </div>
       <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Notifications & Reminders Modal -->
+  <div class="modal-backdrop" id="notifModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-cat">Sample Notifications</span>
+          <h2 id="notifModalTitle">Notifications &amp; Reminders</h2>
+        </div>
+        <button class="icon-btn" id="closeNotifModalBtn" aria-label="Close notifications">✕</button>
+      </div>
+      <div id="notifList"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px; padding-top:12px; border-top:1px solid var(--border); margin-top:12px;">
+        <button class="btn btn-outline btn-sm" id="markAllNotifBtn">Mark All Read</button>
+        <button class="btn btn-outline btn-sm" id="clearAllNotifBtn">Clear All</button>
+      </div>
     </div>
   </div>
 
