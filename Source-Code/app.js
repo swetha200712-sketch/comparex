@@ -682,22 +682,30 @@
     });
 
     stepsEl.innerHTML = activeSchemes
-      .map(
-        (s) => `
+      .map((s) => {
+        const isGov = s.officialUrl.includes(".gov.in");
+        return `
         <div style="padding:14px; border:1px solid var(--border); border-radius:var(--radius-sm); margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <h4 style="margin:0;">${s.name}</h4>
-            <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem; font-weight:600;">Official Portal ↗</a>
+            <span class="badge ${isGov ? "badge-eligible" : "badge-partial"}">
+              ${isGov ? "✓ Verified Source (.gov.in)" : "Official Agency Portal"}
+            </span>
           </div>
-          <p style="margin:4px 0 8px; font-size:0.81rem; color:var(--text-muted);">
-            Mode: ${s.applicationMode} • Processing: ${s.processingTime} • Helpline: ${s.helpline}
+          <p style="margin:6px 0 8px; font-size:0.81rem; color:var(--text-muted);">
+            <strong>Where to apply:</strong> ${s.applicationMode} • <strong>Processing:</strong> ${s.processingTime} • <strong>Helpline:</strong> ${s.helpline}
           </p>
-          <ol class="step-list">
+          <strong style="font-size:0.84rem;">How to apply:</strong>
+          <ol class="step-list" style="margin-top:4px;">
             ${s.nextSteps.map((step) => `<li>${step}</li>`).join("")}
           </ol>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:8px; font-size:0.8rem;">
+            <a href="${s.officialUrl}" target="_blank" rel="noopener noreferrer" style="font-weight:700;">Official Application Link ↗</a>
+            <span style="color:var(--text-muted);">Keep acknowledgement ID safe; avoid unofficial agents.</span>
+          </div>
         </div>
-      `
-      )
+      `;
+      })
       .join("");
   }
 

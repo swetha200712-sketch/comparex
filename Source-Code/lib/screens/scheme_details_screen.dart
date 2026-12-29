@@ -246,18 +246,74 @@ class _SchemeDetailsScreenState extends State<SchemeDetailsScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Application Procedure
+          // Application Guidance / Next Steps
           _DetailSection(
-            icon: Icons.format_list_numbered_rounded,
-            title: 'Application Procedure',
+            icon: Icons.rocket_launch_outlined,
+            title: 'Next Steps & Application Guidance',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Verified Official Source Badge
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: s.officialUrl.contains('.gov.in')
+                        ? const Color(0xFFD7F5E3)
+                        : const Color(0xFFFEF3C7),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        s.officialUrl.contains('.gov.in')
+                            ? Icons.verified_rounded
+                            : Icons.info_outline_rounded,
+                        size: 16,
+                        color: s.officialUrl.contains('.gov.in')
+                            ? const Color(0xFF14532D)
+                            : const Color(0xFF92400E),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          s.officialUrl.contains('.gov.in')
+                              ? 'Verified Official Government Source (.gov.in)'
+                              : 'Official Agency Portal (verify before applying)',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: s.officialUrl.contains('.gov.in')
+                                ? const Color(0xFF14532D)
+                                : const Color(0xFF92400E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Where to Apply
                 Text(
-                  'Mode: ${s.applicationMode} • Processing: ${s.processingTime}',
+                  'Where to Apply',
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '• Channel: ${s.applicationMode}\n'
+                  '• Typical Processing Time: ${s.processingTime}\n'
+                  '• Helpline: ${s.helpline}',
                   style: theme.textTheme.bodySmall,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+
+                // How to Apply
+                Text(
+                  'How to Apply',
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
                 ...s.nextSteps.asMap().entries.map(
                       (entry) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),
@@ -284,9 +340,50 @@ class _SchemeDetailsScreenState extends State<SchemeDetailsScreen> {
                         ),
                       ),
                     ),
-                const SizedBox(height: 6),
-                Text('Official Portal: ${s.officialUrl}', style: theme.textTheme.bodySmall),
-                Text('Helpline: ${s.helpline}', style: theme.textTheme.bodySmall),
+                const SizedBox(height: 8),
+
+                // Official Application Link
+                Text(
+                  'Official Application Link',
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                SelectableText(
+                  s.officialUrl,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Important Instructions
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer.withOpacity(0.45),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Important Instructions',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '• Confirm names and dates match across Aadhaar and bank records.\n'
+                        '• Keep copies of your acknowledgement/application ID.\n'
+                        '• Always submit applications directly on official portals — do not pay unauthorized agents.',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
