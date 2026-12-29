@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/scheme.dart';
+import '../services/local_storage_service.dart';
 
 /// Detailed information page for a single government scheme.
 /// Displays name, purpose, benefits, eligibility, required documents,
@@ -22,11 +23,30 @@ class SchemeDetailsScreen extends StatefulWidget {
 
 class _SchemeDetailsScreenState extends State<SchemeDetailsScreen> {
   late bool _isComparing;
+  Set<String> _checkedDocs = <String>{};
 
   @override
   void initState() {
     super.initState();
     _isComparing = widget.isInitiallyComparing;
+    _loadCheckedDocs();
+  }
+
+  Future<void> _loadCheckedDocs() async {
+    final loaded = await LocalStorageService.loadCheckedDocs(widget.scheme.id);
+    if (!mounted) return;
+    setState(() => _checkedDocs = loaded);
+  }
+
+  void _toggleDoc(String doc, bool checked) {
+    setState(() {
+      if (checked) {
+        _checkedDocs.add(doc);
+      } else {
+        _checkedDocs.remove(doc);
+      }
+    });
+    LocalStorageService.saveCheckedDocs(widget.scheme.id, _checkedDocs);
   }
 
   void _handleCompareTap() {
@@ -158,26 +178,70 @@ class _SchemeDetailsScreenState extends State<SchemeDetailsScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Required Documents
+          // Required Documents Checklist (interactive, persisted locally)
           _DetailSection(
-            icon: Icons.description_outlined,
-            title: 'Required Documents',
+            icon: Icons.checklist_rounded,
+            title: 'Required Documents Checklist',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: s.documents
-                  .map(
-                    (doc) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Builder(builder: (context) {
+                  final total = s.documents.length;
+                  final done =
+                      s.documents.where((d) => _checkedDocs.contains(d)).length;
+                  final progress = total == 0 ? 0.0 : done / total;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          const Text('•  '),
-                          Expanded(child: Text(doc, style: theme.textTheme.bodyMedium)),
+                          Text(
+                            '$done of $total completed',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${(progress * 100).round()}%',
+                            style: theme.textTheme.bodySmall,
+                          ),
                         ],
                       ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 8,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  );
+                }),
+                ...s.documents.map((doc) {
+                  final isChecked = _checkedDocs.contains(doc);
+                  return CheckboxListTile(
+                    value: isChecked,
+                    onChanged: (val) => _toggleDoc(doc, val ?? false),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(
+                      doc,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        decoration:
+                            isChecked ? TextDecoration.lineThrough : null,
+                        color: isChecked
+                            ? colorScheme.onSurfaceVariant
+                            : colorScheme.onSurface,
+                      ),
                     ),
-                  )
-                  .toList(),
+                  );
+                }),
+              ],
             ),
           ),
           const SizedBox(height: 12),
