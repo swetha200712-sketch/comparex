@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4c4ca63] - 2026-12-29 10:38:00 IST
+
+- **Progression**: `dd1034f` --> `5314a46` --> `4c4ca63`
+- **Old Commit Hash**: `dd1034f`
+- **New Commit Hash**: `4c4ca63`
+- **Timestamp (IST)**: `2026-12-29 10:38:00 IST`
+- **Commit Message**: `feat(theme): apply dark green, white, and light bg Material 3 theme`
+
+### Progression Summary
+Updated the CompareX Flutter Material 3 theme (`app_theme.dart`) to a clean, citizen-friendly dark green (`#14532D`), pure white (`#FFFFFF`), and soft light background (`#F3F8F5`) palette with matching dark mode colors.
+Added a readable, accessible typography scale, rounded card/button/input shapes (14–18px radius), and clear navigation bar and icon styling suitable for all age groups.
+Mirrored the exact dark green, white, and light background theme tokens into the live web preview (`styles.css` and `index.html` meta theme-color).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [dd1034f] - 2026-12-29 10:33:00 IST
 
 - **Progression**: `e2a034e` --> `976d6df` --> `dd1034f`
