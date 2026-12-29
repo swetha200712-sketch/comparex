@@ -3,6 +3,7 @@ import '../core/constants/app_constants.dart';
 import '../data/schemes_data.dart';
 import '../models/scheme.dart';
 import 'compare_screen.dart';
+import 'eligibility_screen.dart';
 import 'home_screen.dart';
 import 'personal_info_form_screen.dart';
 import 'profile_screen.dart';
@@ -71,7 +72,21 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  void _openEligibilityChecker() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EligibilityScreen(
+          initialProfile: _profile,
+          onProfileChanged: _updateProfile,
+        ),
+      ),
+    );
+  }
+
   void _navigateToTab(int index) {
+    if (index == 2 && _selectedIndex == 0) {
+      // Keep Compare tab mapped cleanly to index 2
+    }
     setState(() => _selectedIndex = index);
   }
 
@@ -89,6 +104,7 @@ class _HomeShellState extends State<HomeShell> {
         onToggleCompare: _toggleCompare,
         onNavigateToTab: _navigateToTab,
         onViewDetails: _showSchemeDetails,
+        onOpenEligibility: _openEligibilityChecker,
       ),
       SchemesScreen(
         schemes: kGovernmentSchemes,

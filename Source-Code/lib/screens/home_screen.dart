@@ -13,6 +13,7 @@ class HomeScreen extends StatefulWidget {
     required this.onToggleCompare,
     required this.onNavigateToTab,
     this.onViewDetails,
+    this.onOpenEligibility,
   });
 
   final List<GovernmentScheme> schemes;
@@ -20,6 +21,7 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<String> onToggleCompare;
   final ValueChanged<int> onNavigateToTab;
   final ValueChanged<GovernmentScheme>? onViewDetails;
+  final VoidCallback? onOpenEligibility;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -148,7 +150,13 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _QuickActionTile(
                 icon: Icons.calculate_outlined,
                 label: 'Eligibility',
-                onTap: () => widget.onNavigateToTab(2),
+                onTap: () {
+                  if (widget.onOpenEligibility != null) {
+                    widget.onOpenEligibility!();
+                  } else {
+                    widget.onNavigateToTab(2);
+                  }
+                },
               ),
             ),
             const SizedBox(width: 10),

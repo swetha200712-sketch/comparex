@@ -136,15 +136,15 @@
     const partials = checks.filter((c) => c.ok === "partial").length;
 
     let status = "eligible";
-    let label = "Likely Eligible";
+    let label = "Eligible";
     let score = 95;
     if (fails > 0) {
       status = fails === 1 && checks.length >= 3 ? "partial" : "ineligible";
-      label = status === "partial" ? "Check Criteria" : "Not a Direct Match";
+      label = status === "partial" ? "Needs Verification" : "Not Eligible";
       score = status === "partial" ? 55 : 25;
     } else if (partials > 0) {
       status = "partial";
-      label = "Family Dependent";
+      label = "Needs Verification";
       score = 72;
     }
 
