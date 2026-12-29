@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c93c610] - 2026-12-29 16:00:00 IST
+
+- **Progression**: `da8d997` --> `2a766b8` --> `c93c610`
+- **Old Commit Hash**: `da8d997`
+- **New Commit Hash**: `c93c610`
+- **Timestamp (IST)**: `2026-12-29 16:00:00 IST`
+- **Commit Message**: `ci(android): add GitHub Actions workflow to build and release CompareX APK`
+
+### Progression Summary
+Added `.github/workflows/build-apk.yml` to automatically build the real `CompareX-1.0.0.apk` release APK on GitHub Actions (`ubuntu-latest`, Java 17, Flutter stable).
+Configured the workflow to ensure the Android Gradle wrapper and launcher icons exist (`--no-overwrite`), run `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk --release`, upload the APK artifact, and publish it directly to GitHub Releases (`v1.0.0`) for easy mobile phone download.
+
+### Keylogger Report
+Local session logs exist in `setup/keylogger/Windows/logs/` and were kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [da8d997] - 2026-12-29 15:57:00 IST
 
 - **Progression**: `e220cbd` --> `bcca80d` --> `da8d997`
