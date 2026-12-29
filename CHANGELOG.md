@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1307b33] - 2026-12-29 13:10:00 IST
+
+- **Progression**: `af755a1` --> `15ac336` --> `1307b33`
+- **Old Commit Hash**: `af755a1`
+- **New Commit Hash**: `1307b33`
+- **Timestamp (IST)**: `2026-12-29 13:10:00 IST`
+- **Commit Message**: `feat(checklist): add interactive required documents checklist with persistence`
+
+### Progression Summary
+Extended `LocalStorageService` (`local_storage_service.dart`) with `loadCheckedDocs` and `saveCheckedDocs` to persist per-scheme document checklist ticks on the device.
+Converted the **Required Documents** section in `SchemeDetailsScreen` (`scheme_details_screen.dart`) into an interactive **Required Documents Checklist** with `CheckboxListTile` items, strikethrough styling on completion, progress bar, and live `X of Y completed` percentage.
+The web preview already includes a deduplicated interactive document checklist with progress bar stored in `localStorage`.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [af755a1] - 2026-12-29 13:08:00 IST
 
 - **Progression**: `8437912` --> `d59a4e5` --> `af755a1`
