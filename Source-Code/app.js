@@ -775,9 +775,39 @@
   }
 
   function renderSchemesList() {
+    const chipsEl = document.getElementById("schemesTabCategoryChips");
+    if (chipsEl) {
+      chipsEl.innerHTML = categories
+        .map(
+          (cat) =>
+            `<button class="chip ${state.category === cat ? "active" : ""}" data-stab-cat="${cat}">${cat}</button>`
+        )
+        .join("");
+      chipsEl.querySelectorAll("[data-stab-cat]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.category = chip.getAttribute("data-stab-cat");
+          renderExplore();
+          renderSchemesList();
+        });
+      });
+    }
+
     const el = document.getElementById("allSchemesGrid");
     if (!el) return;
-    el.innerHTML = schemes.map(buildSchemeCardHtml).join("");
+    const filtered =
+      state.category === "All"
+        ? schemes
+        : schemes.filter((s) => s.category === state.category);
+    if (!filtered.length) {
+      el.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <h3>No sample schemes in ${state.category}</h3>
+          <p>Try selecting another category filter chip above.</p>
+        </div>
+      `;
+      return;
+    }
+    el.innerHTML = filtered.map(buildSchemeCardHtml).join("");
     wireSchemeCardActions(el);
   }
 
@@ -870,9 +900,79 @@
     saveState();
     renderAll();
   }
+  function setFieldError(inputId, message) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.classList.toggle("input-error", Boolean(message));
+    let errEl = input.parentElement.querySelector(".field-error");
+    if (message) {
+      if (!errEl) {
+        errEl = document.createElement("span");
+        errEl.className = "field-error";
+        input.parentElement.appendChild(errEl);
+      }
+      errEl.textContent = message;
+    } else if (errEl) {
+      errEl.remove();
+    }
+  }
+
+  function validateProfileForm() {
+    let valid = true;
+    const name = (document.getElementById("inputName")?.value || "").trim();
+    const ageRaw = (document.getElementById("inputAge").value || "").trim();
+    const age = Number(ageRaw);
+    const incomeRaw = (document.getElementById("inputIncome").value || "").trim();
+    const income = Number(incomeRaw);
+    const district = (document.getElementById("inputDistrict")?.value || "").trim();
+    const familyRaw = (document.getElementById("inputFamilySize").value || "").trim();
+    const familySize = Number(familyRaw);
+
+    if (!name || name.length < 2) {
+      setFieldError("inputName", "Full name is required (min 2 characters).");
+      valid = false;
+    } else {
+      setFieldError("inputName", "");
+    }
+
+    if (!ageRaw || Number.isNaN(age) || age < 1 || age > 120) {
+      setFieldError("inputAge", "Enter a valid age between 1 and 120.");
+      valid = false;
+    } else {
+      setFieldError("inputAge", "");
+    }
+
+    if (!incomeRaw || Number.isNaN(income) || income < 0) {
+      setFieldError("inputIncome", "Enter a valid non-negative annual income.");
+      valid = false;
+    } else {
+      setFieldError("inputIncome", "");
+    }
+
+    if (!district) {
+      setFieldError("inputDistrict", "District is required.");
+      valid = false;
+    } else {
+      setFieldError("inputDistrict", "");
+    }
+
+    if (!familyRaw || Number.isNaN(familySize) || familySize < 1 || familySize > 20) {
+      setFieldError("inputFamilySize", "Enter family size between 1 and 20.");
+      valid = false;
+    } else {
+      setFieldError("inputFamilySize", "");
+    }
+
+    return valid;
+  }
+
   profileForm.addEventListener("input", readProfileForm);
   profileForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!validateProfileForm()) {
+      showToast("Please fix the highlighted mandatory fields.");
+      return;
+    }
     readProfileForm();
     showToast("Profile updated successfully");
   });

@@ -894,6 +894,18 @@ select {
   border-color: var(--primary);
 }
 
+.field input.input-error,
+.field select.input-error {
+  border-color: var(--danger);
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: var(--danger);
+  font-weight: 600;
+  min-height: 0;
+}
+
 .result-row {
   display: flex;
   flex-wrap: wrap;

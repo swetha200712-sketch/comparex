@@ -10,12 +10,14 @@ class ProfileScreen extends StatefulWidget {
     required this.savedCount,
     required this.compareCount,
     required this.onUpdateProfile,
+    this.onOpenPersonalInfoForm,
   });
 
   final CitizenProfile profile;
   final int savedCount;
   final int compareCount;
   final ValueChanged<CitizenProfile> onUpdateProfile;
+  final VoidCallback? onOpenPersonalInfoForm;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -291,6 +293,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: const Text('Save Profile'),
                     ),
                   ),
+                  if (widget.onOpenPersonalInfoForm != null) ...[
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: widget.onOpenPersonalInfoForm,
+                        icon: const Icon(Icons.assignment_outlined),
+                        label: const Text('Open Full Validation Form'),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

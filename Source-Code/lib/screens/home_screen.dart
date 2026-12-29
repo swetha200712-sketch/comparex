@@ -12,12 +12,14 @@ class HomeScreen extends StatefulWidget {
     required this.compareIds,
     required this.onToggleCompare,
     required this.onNavigateToTab,
+    this.onViewDetails,
   });
 
   final List<GovernmentScheme> schemes;
   final Set<String> compareIds;
   final ValueChanged<String> onToggleCompare;
   final ValueChanged<int> onNavigateToTab;
+  final ValueChanged<GovernmentScheme>? onViewDetails;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -189,6 +191,9 @@ class _HomeScreenState extends State<HomeScreen> {
               scheme: scheme,
               isComparing: widget.compareIds.contains(scheme.id),
               onToggleCompare: () => widget.onToggleCompare(scheme.id),
+              onViewDetails: widget.onViewDetails != null
+                  ? () => widget.onViewDetails!(scheme)
+                  : null,
             ),
           ),
       ],

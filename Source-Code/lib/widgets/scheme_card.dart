@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/scheme.dart';
 
-/// Reusable card displaying a government scheme summary with compare & save actions.
+/// Reusable card displaying a government scheme summary with name, category,
+/// short description, View Details button, and compare/save actions.
 class SchemeCard extends StatelessWidget {
   const SchemeCard({
     super.key,
@@ -10,6 +11,7 @@ class SchemeCard extends StatelessWidget {
     required this.onToggleCompare,
     this.isSaved = false,
     this.onToggleSave,
+    this.onViewDetails,
   });
 
   final GovernmentScheme scheme;
@@ -17,6 +19,7 @@ class SchemeCard extends StatelessWidget {
   final bool isSaved;
   final VoidCallback onToggleCompare;
   final VoidCallback? onToggleSave;
+  final VoidCallback? onViewDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -68,17 +71,27 @@ class SchemeCard extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
             ),
+            const SizedBox(height: 10),
+            Text(
+              scheme.benefitLabel,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
-                Text(
-                  scheme.benefitLabel,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const Spacer(),
+                if (onViewDetails != null) ...[
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: onViewDetails,
+                      icon: const Icon(Icons.visibility_outlined, size: 18),
+                      label: const Text('View Details'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 OutlinedButton.icon(
                   onPressed: onToggleCompare,
                   icon: Icon(isComparing ? Icons.check : Icons.add, size: 18),
