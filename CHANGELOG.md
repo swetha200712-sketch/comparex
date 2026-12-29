@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [dd1034f] - 2026-12-29 10:33:00 IST
+
+- **Progression**: `e2a034e` --> `976d6df` --> `dd1034f`
+- **Old Commit Hash**: `e2a034e`
+- **New Commit Hash**: `dd1034f`
+- **Timestamp (IST)**: `2026-12-29 10:33:00 IST`
+- **Commit Message**: `feat(setup): scaffold CompareX Flutter app (com.swetha.comparex)`
+
+### Progression Summary
+Scaffolded the Flutter mobile application structure in `Source-Code/` matching the repository's template convention (`pubspec.yaml`, `analysis_options.yaml`, `android/`, `lib/`, and `test/`).
+Configured Android Gradle and manifest settings with `applicationId = "com.swetha.comparex"`, `namespace = "com.swetha.comparex"`, `minSdk = 21`, `multiDexEnabled = true`, and `MainActivity.kt` under `com.swetha.comparex`.
+Added a clean feature-oriented `lib/` architecture with Material 3 light/dark themes, scheme models, curated offline data, bottom navigation shell, and starter Explore, Compare, Eligibility, and Guide screens plus a widget smoke test.
+Updated `README.md` with the Flutter structure and Android emulator run instructions (noting Flutter SDK/Android Studio/ADB are not yet installed in this environment).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [e2a034e] - 2026-12-29 10:29:00 IST
 
 - **Progression**: `None (Initial Commit)` --> `e2a034e`
