@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [89a6f78] - 2026-12-29 15:51:00 IST
+
+- **Progression**: `c41c430` --> `a7bcc40` --> `89a6f78`
+- **Old Commit Hash**: `c41c430`
+- **New Commit Hash**: `89a6f78`
+- **Timestamp (IST)**: `2026-12-29 15:51:00 IST`
+- **Commit Message**: `fix(ui): improve responsiveness and prevent overflow on small screens`
+
+### Progression Summary
+Updated `SchemeCard` (`scheme_card.dart`) with `Flexible` category chips, text ellipsis, and a `Wrap`-based action row so View Details and Select buttons never overflow on narrow Android screens.
+Wrapped the `HomeShell` body (`home_shell.dart`) in `SafeArea` and `ConstrainedBox(maxWidth: 840)` for balanced tablet/landscape layouts and enabled `alwaysShow` labels on the bottom `NavigationBar`.
+Updated `ProfileScreen` (`profile_screen.dart`) to show values in `ListTile.subtitle` (preventing trailing-text crowding), guarded `SchemesScreen` bottom-bar text with ellipsis, and added `@media (max-width: 380px)` rules to the web preview (`styles.css`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [c41c430] - 2026-12-29 15:46:00 IST
 
 - **Progression**: `4cb6873` --> `84dd0c6` --> `c41c430`
