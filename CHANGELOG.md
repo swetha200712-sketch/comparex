@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [99fe9a5] - 2026-12-29 10:49:30 IST
+
+- **Progression**: `0f6be57` --> `e656d9d` --> `99fe9a5`
+- **Old Commit Hash**: `0f6be57`
+- **New Commit Hash**: `99fe9a5`
+- **Timestamp (IST)**: `2026-12-29 10:49:30 IST`
+- **Commit Message**: `feat(profile): add editable citizen profile form`
+
+### Progression Summary
+Expanded `CitizenProfile` in `Source-Code/lib/models/scheme.dart` with `name`, `state`, `district`, and a `copyWith` helper alongside age, gender, occupation, and annual income.
+Rebuilt `ProfileScreen` as a simple, user-friendly editable form with validation, state/occupation/gender dropdowns, Save Profile button, SnackBar feedback, and live profile summary header.
+Wired `onUpdateProfile` inside `HomeShell` so updates persist across navigation tabs.
+Added Full Name, State, District, and a Save Profile submit button to the web preview (`index.html`, `app.js`) with `localStorage` persistence.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [0f6be57] - 2026-12-29 10:47:00 IST
 
 - **Progression**: `248f2e7` --> `33de931` --> `0f6be57`
