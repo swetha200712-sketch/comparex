@@ -15,7 +15,7 @@ class SchemeDetailsScreen extends StatefulWidget {
 
   final GovernmentScheme scheme;
   final bool isInitiallyComparing;
-  final VoidCallback onToggleCompare;
+  final bool Function() onToggleCompare;
 
   @override
   State<SchemeDetailsScreen> createState() => _SchemeDetailsScreenState();
@@ -50,15 +50,20 @@ class _SchemeDetailsScreenState extends State<SchemeDetailsScreen> {
   }
 
   void _handleCompareTap() {
-    widget.onToggleCompare();
-    setState(() => _isComparing = !_isComparing);
+    final prev = _isComparing;
+    final next = widget.onToggleCompare();
+    setState(() => _isComparing = next);
+    String message;
+    if (next == prev && !next) {
+      message = 'You can compare up to 3 schemes at a time.';
+    } else if (next) {
+      message = '${widget.scheme.shortName} added to Compare.';
+    } else {
+      message = '${widget.scheme.shortName} removed from Compare.';
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          _isComparing
-              ? '${widget.scheme.shortName} added to Compare.'
-              : '${widget.scheme.shortName} removed from Compare.',
-        ),
+        content: Text(message),
         behavior: SnackBarBehavior.floating,
       ),
     );

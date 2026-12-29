@@ -190,7 +190,10 @@ class _HomeShellState extends State<HomeShell> {
         builder: (_) => SchemeDetailsScreen(
           scheme: scheme,
           isInitiallyComparing: _compareIds.contains(scheme.id),
-          onToggleCompare: () => _toggleCompare(scheme.id),
+          onToggleCompare: () {
+            _toggleCompare(scheme.id);
+            return _compareIds.contains(scheme.id);
+          },
         ),
       ),
     );
