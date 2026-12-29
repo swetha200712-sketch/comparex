@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d7c7422] - 2026-12-29 13:01:00 IST
+
+- **Progression**: `e3a0ac1` --> `19067df` --> `d7c7422`
+- **Old Commit Hash**: `e3a0ac1`
+- **New Commit Hash**: `d7c7422`
+- **Timestamp (IST)**: `2026-12-29 13:01:00 IST`
+- **Commit Message**: `feat(compare): build mobile-friendly side-by-side comparison table`
+
+### Progression Summary
+Rebuilt `CompareScreen` (`compare_screen.dart`) as a horizontally scrollable, mobile-friendly side-by-side comparison `Table` with fixed label column and subtle alternating row striping.
+Compared **Scheme Name**, **Eligibility** (with live `Eligible`, `Not Eligible`, `Needs Verification` status pills from `EligibilityService`), **Benefits**, **Financial Assistance**, **Documents**, and **Application Procedure**.
+Added removable selected scheme chips, empty/single-scheme guidance, and updated `HomeShell` to pass the live `CitizenProfile` and callbacks.
+Aligned the web preview comparison table rows (`app.js`) to include **Financial Assistance**, **Benefits**, and **Application Procedure**.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [e3a0ac1] - 2026-12-29 11:25:00 IST
 
 - **Progression**: `1357258` --> `e3a0ac1`
