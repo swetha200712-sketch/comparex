@@ -166,6 +166,13 @@
         <input type="search" id="schemesTabSearchInput" placeholder="Search schemes by name or keyword (e.g. farmer, health, loan, girl child)..." aria-label="Search all schemes" />
       </div>
       <div class="chip-row" id="schemesTabCategoryChips" role="tablist" aria-label="Filter schemes by category" style="margin-bottom:14px;"></div>
+      <div class="panel-card" id="selectionCompareBar" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px;">
+        <div>
+          <strong id="selectedSchemeCountText" style="color:var(--primary);">0 selected</strong>
+          <div id="selectedSchemeHint" style="font-size:0.8rem; color:var(--text-muted);">Select at least 2 schemes (max 3) to compare side-by-side.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="compareNowBtn" disabled>Compare Now →</button>
+      </div>
       <div class="scheme-grid" id="allSchemesGrid"></div>
     </section>
 

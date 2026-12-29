@@ -113,6 +113,7 @@ class _HomeShellState extends State<HomeShell> {
         onToggleCompare: _toggleCompare,
         onToggleSave: _toggleSave,
         onViewDetails: _showSchemeDetails,
+        onCompareNow: () => _navigateToTab(2),
       ),
       CompareScreen(selectedSchemes: compareSchemes),
       SavedScreen(

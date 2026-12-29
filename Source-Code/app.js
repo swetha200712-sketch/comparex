@@ -186,6 +186,18 @@
     const mSaved = document.getElementById("mobileSavedCount");
     if (dSaved) dSaved.textContent = state.savedIds.length;
     if (mSaved) mSaved.textContent = state.savedIds.length;
+    const selText = document.getElementById("selectedSchemeCountText");
+    const selHint = document.getElementById("selectedSchemeHint");
+    const cmpNowBtn = document.getElementById("compareNowBtn");
+    if (selText && selHint && cmpNowBtn) {
+      const n = state.compareIds.length;
+      selText.textContent = `${n} selected`;
+      selHint.textContent =
+        n >= 2
+          ? "Ready to compare side-by-side (max 3 schemes)."
+          : "Select at least 2 schemes (max 3) to compare side-by-side.";
+      cmpNowBtn.disabled = n < 2;
+    }
     document.getElementById("statTotalSchemes").textContent = schemes.length;
     document.getElementById("statSavedCount").textContent = state.savedIds.length;
     const eligibleCount = schemes.filter(
@@ -910,6 +922,17 @@
   });
 
   document.getElementById("printCompareBtn").addEventListener("click", () => window.print());
+
+  const compareNowBtn = document.getElementById("compareNowBtn");
+  if (compareNowBtn) {
+    compareNowBtn.addEventListener("click", () => {
+      if (state.compareIds.length < 2) {
+        showToast("Please select at least 2 schemes to compare.");
+        return;
+      }
+      setView("compare");
+    });
+  }
 
   document.getElementById("clearCompareBtn").addEventListener("click", () => {
     state.compareIds = [];

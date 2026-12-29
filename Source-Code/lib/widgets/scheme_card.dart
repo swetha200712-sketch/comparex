@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/scheme.dart';
 
 /// Reusable card displaying a government scheme summary with name, category,
-/// short description, View Details button, and compare/save actions.
+/// short description, selection checkbox, View Details button, and bookmark.
 class SchemeCard extends StatelessWidget {
   const SchemeCard({
     super.key,
@@ -12,11 +12,13 @@ class SchemeCard extends StatelessWidget {
     this.isSaved = false,
     this.onToggleSave,
     this.onViewDetails,
+    this.showCheckbox = false,
   });
 
   final GovernmentScheme scheme;
   final bool isComparing;
   final bool isSaved;
+  final bool showCheckbox;
   final VoidCallback onToggleCompare;
   final VoidCallback? onToggleSave;
   final VoidCallback? onViewDetails;
@@ -26,6 +28,13 @@ class SchemeCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: isComparing ? colorScheme.primary : colorScheme.outlineVariant,
+          width: isComparing ? 1.8 : 1,
+        ),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -33,6 +42,15 @@ class SchemeCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                if (showCheckbox) ...[
+                  Checkbox(
+                    value: isComparing,
+                    onChanged: (_) => onToggleCompare(),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  const SizedBox(width: 4),
+                ],
                 Chip(
                   label: Text(scheme.category),
                   visualDensity: VisualDensity.compact,
@@ -94,8 +112,11 @@ class SchemeCard extends StatelessWidget {
                 ],
                 OutlinedButton.icon(
                   onPressed: onToggleCompare,
-                  icon: Icon(isComparing ? Icons.check : Icons.add, size: 18),
-                  label: Text(isComparing ? 'Comparing' : 'Compare'),
+                  icon: Icon(
+                    isComparing ? Icons.check_box_rounded : Icons.add_box_outlined,
+                    size: 18,
+                  ),
+                  label: Text(isComparing ? 'Selected' : 'Select'),
                 ),
               ],
             ),
