@@ -4,6 +4,65 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c41c430] - 2026-12-29 15:46:00 IST
+
+- **Progression**: `4cb6873` --> `84dd0c6` --> `c41c430`
+- **Old Commit Hash**: `4cb6873`
+- **New Commit Hash**: `c41c430`
+- **Timestamp (IST)**: `2026-12-29 15:46:00 IST`
+- **Commit Message**: `feat(storage): persist profile, saved schemes, and comparison history locally`
+
+### Progression Summary
+Extended `LocalStorageService` (`local_storage_service.dart`) to persist the full `CitizenProfile`, active compare selection IDs, saved schemes, document checklists, and `ComparisonHistoryEntry` list (up to 15 sessions) via `shared_preferences` JSON storage.
+Updated `HomeShell` (`home_shell.dart`) to hydrate all persisted state on startup, save changes immediately, and automatically record comparison history whenever 2+ schemes are compared.
+Added a **Comparison History (Saved Locally)** panel with tap-to-restore and Clear buttons to both `CompareScreen` (`compare_screen.dart`) and the web preview (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
+## [4cb6873] - 2026-12-29 13:30:30 IST
+
+- **Progression**: `80c802b` --> `e2d7b27` --> `4cb6873`
+- **Old Commit Hash**: `80c802b`
+- **New Commit Hash**: `4cb6873`
+- **Timestamp (IST)**: `2026-12-29 13:30:30 IST`
+- **Commit Message**: `feat(profile): add edit mode with Save Changes, Cancel, and validation`
+
+### Progression Summary
+Rebuilt `ProfileScreen` (`profile_screen.dart`) with separate View and Edit modes, featuring an **Edit** button, validated form fields, **Cancel** (discards edits and restores existing profile), and **Save Changes** (saves only after all mandatory validations pass).
+Updated the web preview profile form (`index.html`, `app.js`) to stop auto-overwriting on input and instead use explicit **Cancel** and **Save Changes** buttons that preserve the existing saved profile until validated changes are saved.
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
+## [80c802b] - 2026-12-29 13:29:00 IST
+
+- **Progression**: `82f0108` --> `2dabbb9` --> `80c802b`
+- **Old Commit Hash**: `82f0108`
+- **New Commit Hash**: `80c802b`
+- **Timestamp (IST)**: `2026-12-29 13:29:00 IST`
+- **Commit Message**: `feat(notifications): add sample notifications and reminders screen`
+
+### Progression Summary
+Created `NotificationsScreen` (`notifications_screen.dart`) displaying clearly labelled sample saved-scheme updates and application reminders, with tap-to-mark-read, individual dismiss, **Mark read**, and **Clear all** actions.
+Added a notification bell button with unread badge count in the `HomeShell` `AppBar` (`home_shell.dart`).
+Added a matching bell button, unread badge, and Notifications & Reminders modal to the web preview (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [4cb6873] - 2026-12-29 13:30:30 IST
 
 - **Progression**: `80c802b` --> `e2d7b27` --> `4cb6873`
