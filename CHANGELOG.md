@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9260b9a] - 2026-12-29 11:22:00 IST
+
+- **Progression**: `110c7a7` --> `93827ab` --> `9260b9a`
+- **Old Commit Hash**: `110c7a7`
+- **New Commit Hash**: `9260b9a`
+- **Timestamp (IST)**: `2026-12-29 11:22:00 IST`
+- **Commit Message**: `feat(search): add keyword search and empty states for government schemes`
+
+### Progression Summary
+Added a keyword search bar with clear button to `SchemesScreen` (`schemes_screen.dart`), matching scheme name, short name, category, ministry, tagline, purpose, eligibility, benefits, and required documents alongside category filter chips.
+Added clear "No schemes found" empty states with a Reset Search & Filters button when no schemes match.
+Enhanced `HomeScreen` search matching to cover the same fields and added a synced search bar to the web preview Schemes tab (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [110c7a7] - 2026-12-29 11:15:00 IST
 
 - **Progression**: `6137837` --> `ebd5fe2` --> `110c7a7`
