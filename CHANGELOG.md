@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0f6be57] - 2026-12-29 10:47:00 IST
+
+- **Progression**: `248f2e7` --> `33de931` --> `0f6be57`
+- **Old Commit Hash**: `248f2e7`
+- **New Commit Hash**: `0f6be57`
+- **Timestamp (IST)**: `2026-12-29 10:47:00 IST`
+- **Commit Message**: `feat(nav): add 5-tab bottom navigation (Home, Schemes, Compare, Saved, Profile)`
+
+### Progression Summary
+Added `SchemesScreen` (category-filterable catalog), `SavedScreen` (bookmarked schemes with empty state), and `ProfileScreen` (citizen details & app summary) in Flutter.
+Updated `HomeShell` bottom navigation bar with 5 consistent destinations: Home, Schemes, Compare (with badge), Saved (with badge), and Profile, all using suitable icons and Material 3 dark green theming.
+Enhanced `SchemeCard` with optional bookmark/save toggle and updated `test/widget_test.dart` to test switching across all 5 navigation sections.
+Mirrored the 5-tab navigation (Home, Schemes, Compare, Saved, Profile) into the web preview (`index.html`, `styles.css`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [248f2e7] - 2026-12-29 10:43:30 IST
 
 - **Progression**: `5b3f428` --> `58e05be` --> `248f2e7`
