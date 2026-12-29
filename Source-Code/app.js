@@ -913,8 +913,46 @@
     wireSchemeCardActions(el);
   }
 
+  function renderRecommended() {
+    const grid = document.getElementById("recommendedGrid");
+    const sub = document.getElementById("recommendedSubtitle");
+    if (!grid || !sub) return;
+    sub.textContent = `Based on your details: Age ${state.profile.age}, ₹${Number(state.profile.income).toLocaleString("en-IN")}/yr, ${state.profile.location}`;
+    const evaluated = schemes.map((s) => ({
+      scheme: s,
+      elig: evaluateEligibility(s, state.profile)
+    }));
+    const matches = evaluated.filter((e) => e.elig.status === "eligible");
+    const list = (matches.length ? matches : evaluated.filter((e) => e.elig.status === "partial")).slice(0, 3);
+    if (!list.length) {
+      grid.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted); margin:0;">No direct matches found yet. Update your profile details to check again.</p>`;
+      return;
+    }
+    grid.innerHTML = list
+      .map(({ scheme, elig }) => {
+        const passed = elig.checks.filter((c) => c.ok === "pass").map((c) => c.label);
+        const reason = passed.length ? passed[0] : "Matches general citizen eligibility criteria.";
+        return `
+          <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px; background:var(--bg);">
+            <div class="tag-row" style="margin-bottom:6px;">
+              <span class="badge ${statusBadgeClass(elig.status)}">${elig.label}</span>
+              <span class="badge badge-cat">${scheme.category}</span>
+            </div>
+            <strong style="display:block; margin-bottom:4px;">${scheme.name}</strong>
+            <p style="margin:0 0 10px; font-size:0.8rem; color:var(--text-muted);">💡 Reason: ${reason}</p>
+            <button class="btn btn-primary btn-sm" data-rec-detail="${scheme.id}">View Details</button>
+          </div>
+        `;
+      })
+      .join("");
+    grid.querySelectorAll("[data-rec-detail]").forEach((btn) =>
+      btn.addEventListener("click", () => openDetailModal(btn.getAttribute("data-rec-detail")))
+    );
+  }
+
   function renderAll() {
     updateCounts();
+    renderRecommended();
     renderExplore();
     renderSchemesList();
     renderSavedList();

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 import '../models/scheme.dart';
+import '../services/eligibility_service.dart';
 import '../widgets/scheme_card.dart';
 
 /// Main CompareX Home screen with welcome message, search bar, quick actions,
-/// Compare Schemes CTA, and featured government schemes.
+/// Compare Schemes CTA, Recommended Schemes matching the user's profile,
+/// and featured government schemes.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -12,6 +14,7 @@ class HomeScreen extends StatefulWidget {
     required this.compareIds,
     required this.onToggleCompare,
     required this.onNavigateToTab,
+    this.profile = const CitizenProfile(),
     this.onViewDetails,
     this.onOpenEligibility,
   });
@@ -20,6 +23,7 @@ class HomeScreen extends StatefulWidget {
   final Set<String> compareIds;
   final ValueChanged<String> onToggleCompare;
   final ValueChanged<int> onNavigateToTab;
+  final CitizenProfile profile;
   final ValueChanged<GovernmentScheme>? onViewDetails;
   final VoidCallback? onOpenEligibility;
 
@@ -57,11 +61,38 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
   }
 
+  String _matchReason(EligibilityResult result) {
+    final passedLabels = result.criteria
+        .where((c) => c.passed && !c.uncertain)
+        .map((c) => c.criterion)
+        .toList();
+    if (result.status == EligibilityStatus.eligible) {
+      return 'Matches your ${passedLabels.join(', ').toLowerCase()}.';
+    }
+    final verifyLabels = result.criteria
+        .where((c) => c.uncertain)
+        .map((c) => c.criterion)
+        .toList();
+    return 'Partial match — verify ${verifyLabels.isEmpty ? 'official criteria' : verifyLabels.join(', ').toLowerCase()}.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final filtered = _filteredSchemes;
+
+    final evaluated = widget.schemes
+        .map((s) => (scheme: s, result: EligibilityService.evaluate(s, widget.profile)))
+        .toList();
+    final directMatches = evaluated
+        .where((e) => e.result.status == EligibilityStatus.eligible)
+        .toList();
+    final recommended = (directMatches.isNotEmpty
+            ? directMatches
+            : evaluated.where((e) => e.result.status == EligibilityStatus.needsVerification).toList())
+        .take(3)
+        .toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -99,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: Colors.white,
                   foregroundColor: AppTheme.darkGreen,
                 ),
-                onPressed: () => widget.onNavigateToTab(1),
+                onPressed: () => widget.onNavigateToTab(2),
                 icon: const Icon(Icons.compare_arrows_rounded, size: 20),
                 label: Text('Compare Schemes (${widget.compareIds.length})'),
               ),
@@ -142,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _QuickActionTile(
                 icon: Icons.compare_arrows_rounded,
                 label: 'Compare',
-                onTap: () => widget.onNavigateToTab(1),
+                onTap: () => widget.onNavigateToTab(2),
               ),
             ),
             const SizedBox(width: 10),
@@ -154,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (widget.onOpenEligibility != null) {
                     widget.onOpenEligibility!();
                   } else {
-                    widget.onNavigateToTab(2);
+                    widget.onNavigateToTab(4);
                   }
                 },
               ),
@@ -162,13 +193,115 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _QuickActionTile(
-                icon: Icons.checklist_rounded,
-                label: 'Checklist',
+                icon: Icons.bookmark_border_rounded,
+                label: 'Saved',
                 onTap: () => widget.onNavigateToTab(3),
               ),
             ),
           ],
         ),
+
+        // Recommended Schemes Section (based on user's entered profile details)
+        if (_query.isEmpty && recommended.isNotEmpty) ...[
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Recommended for You',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              TextButton(
+                onPressed: widget.onOpenEligibility,
+                child: const Text('Edit Details'),
+              ),
+            ],
+          ),
+          Text(
+            'Based on your profile: Age ${widget.profile.age}, '
+            '₹${widget.profile.annualIncome.toStringAsFixed(0)}/yr, '
+            '${widget.profile.occupation}, ${widget.profile.location}',
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 10),
+          ...recommended.map((entry) {
+            final s = entry.scheme;
+            final res = entry.result;
+            return Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            res.status.label,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            s.category,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      s.name,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.lightbulb_outline_rounded,
+                            size: 16, color: colorScheme.primary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Reason: ${_matchReason(res)}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ElevatedButton.icon(
+                        onPressed: widget.onViewDetails != null
+                            ? () => widget.onViewDetails!(s)
+                            : null,
+                        icon: const Icon(Icons.visibility_outlined, size: 16),
+                        label: const Text('View Details'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
 
         const SizedBox(height: 22),
 

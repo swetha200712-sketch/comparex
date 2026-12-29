@@ -103,6 +103,7 @@ class _HomeShellState extends State<HomeShell> {
         compareIds: _compareIds,
         onToggleCompare: _toggleCompare,
         onNavigateToTab: _navigateToTab,
+        profile: _profile,
         onViewDetails: _showSchemeDetails,
         onOpenEligibility: _openEligibilityChecker,
       ),
