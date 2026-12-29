@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7abe46c] - 2026-12-29 18:57:00 IST
+
+- **Progression**: `82c7be6` --> `462daa2` --> `7abe46c`
+- **Old Commit Hash**: `82c7be6`
+- **New Commit Hash**: `7abe46c`
+- **Timestamp (IST)**: `2026-12-29 18:57:00 IST`
+- **Commit Message**: `fix(android): match Gradle/AGP/Kotlin config to Flutter stable in CI`
+
+### Progression Summary
+Bumped `Source-Code/android/settings.gradle` from AGP `8.3.2` / Kotlin `1.9.24` to AGP `8.7.3` / Kotlin `2.1.0`.
+Updated `.github/workflows/build-apk.yml` to regenerate a clean, version-matched `android/` directory for the CI runner's Flutter stable SDK with `--org com.swetha --project-name comparex` and `android:label="CompareX"` (after `flutter analyze` and `flutter test` both passed on run `52529769213`).
+
+### Keylogger Report
+Local session logs exist in `setup/keylogger/Windows/logs/` and were kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [82c7be6] - 2026-12-29 18:52:00 IST
 
 - **Progression**: `c93c610` --> `fbd1cdf` --> `82c7be6`
