@@ -785,6 +785,25 @@
     );
   }
 
+  function schemeMatchesQuery(s, q) {
+    if (!q) return true;
+    const haystack = [
+      s.name,
+      s.shortName,
+      s.category,
+      s.ministry,
+      s.tagline,
+      s.description,
+      s.benefitType,
+      s.eligibility?.summary || "",
+      ...(s.highlights || []),
+      ...(s.documents || [])
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
+  }
+
   function renderSchemesList() {
     const chipsEl = document.getElementById("schemesTabCategoryChips");
     if (chipsEl) {
@@ -805,15 +824,16 @@
 
     const el = document.getElementById("allSchemesGrid");
     if (!el) return;
-    const filtered =
-      state.category === "All"
-        ? schemes
-        : schemes.filter((s) => s.category === state.category);
+    const q = state.search.trim().toLowerCase();
+    const filtered = schemes.filter((s) => {
+      const catMatch = state.category === "All" || s.category === state.category;
+      return catMatch && schemeMatchesQuery(s, q);
+    });
     if (!filtered.length) {
       el.innerHTML = `
         <div class="empty-state" style="grid-column:1/-1;">
-          <h3>No sample schemes in ${state.category}</h3>
-          <p>Try selecting another category filter chip above.</p>
+          <h3>No schemes found</h3>
+          <p>${q ? `No schemes match "${state.search.trim()}". Try a different keyword.` : `No sample schemes found in ${state.category}.`}</p>
         </div>
       `;
       return;
@@ -866,8 +886,22 @@
 
   document.getElementById("searchInput").addEventListener("input", (e) => {
     state.search = e.target.value;
+    const tabInput = document.getElementById("schemesTabSearchInput");
+    if (tabInput && tabInput.value !== state.search) tabInput.value = state.search;
     renderExplore();
+    renderSchemesList();
   });
+
+  const schemesTabSearch = document.getElementById("schemesTabSearchInput");
+  if (schemesTabSearch) {
+    schemesTabSearch.addEventListener("input", (e) => {
+      state.search = e.target.value;
+      const homeInput = document.getElementById("searchInput");
+      if (homeInput && homeInput.value !== state.search) homeInput.value = state.search;
+      renderExplore();
+      renderSchemesList();
+    });
+  }
 
   document.getElementById("toggleDiffBtn").addEventListener("click", () => {
     state.highlightDiff = !state.highlightDiff;

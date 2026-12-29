@@ -39,10 +39,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return widget.schemes;
     return widget.schemes.where((s) {
-      return s.name.toLowerCase().contains(q) ||
-          s.shortName.toLowerCase().contains(q) ||
-          s.category.toLowerCase().contains(q) ||
-          s.tagline.toLowerCase().contains(q);
+      final haystack = [
+        s.name,
+        s.shortName,
+        s.category,
+        s.ministry,
+        s.tagline,
+        s.purpose,
+        s.eligibility,
+        s.benefitLabel,
+        ...s.benefits,
+        ...s.documents,
+      ].join(' ').toLowerCase();
+      return haystack.contains(q);
     }).toList();
   }
 
@@ -180,7 +189,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icon(Icons.search_off_rounded,
                       size: 36, color: colorScheme.onSurfaceVariant),
                   const SizedBox(height: 8),
-                  const Text('No schemes match your search.'),
+                  const Text('No schemes found'),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Try searching with a different scheme name or keyword.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),

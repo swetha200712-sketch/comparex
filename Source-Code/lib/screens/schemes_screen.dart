@@ -3,7 +3,7 @@ import '../data/schemes_data.dart';
 import '../models/scheme.dart';
 import '../widgets/scheme_card.dart';
 
-/// Full browsable listing of government schemes with category filter chips.
+/// Full browsable listing of government schemes with keyword search and category filters.
 class SchemesScreen extends StatefulWidget {
   const SchemesScreen({
     super.key,
@@ -27,16 +27,52 @@ class SchemesScreen extends StatefulWidget {
 }
 
 class _SchemesScreenState extends State<SchemesScreen> {
+  final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = 'All';
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matchesQuery(GovernmentScheme s, String q) {
+    if (q.isEmpty) return true;
+    final haystack = [
+      s.name,
+      s.shortName,
+      s.category,
+      s.ministry,
+      s.tagline,
+      s.purpose,
+      s.eligibility,
+      s.benefitLabel,
+      ...s.benefits,
+      ...s.documents,
+    ].join(' ').toLowerCase();
+    return haystack.contains(q);
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedCategory = 'All';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final q = _query.trim().toLowerCase();
 
-    final filtered = _selectedCategory == 'All'
-        ? widget.schemes
-        : widget.schemes.where((s) => s.category == _selectedCategory).toList();
+    final filtered = widget.schemes.where((s) {
+      final matchesCategory =
+          _selectedCategory == 'All' || s.category == _selectedCategory;
+      return matchesCategory && _matchesQuery(s, q);
+    }).toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -67,10 +103,32 @@ class _SchemesScreenState extends State<SchemesScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Filter by category, view scheme details, save favorites, or compare up to 3.',
+          'Search by scheme name or keywords, filter by category, or compare up to 3.',
           style: theme.textTheme.bodySmall,
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+
+        // Search Bar
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _query = value),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search schemes (e.g. farmer, health, loan, scholarship)...',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.close_rounded),
+                    tooltip: 'Clear search',
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _query = '');
+                    },
+                  )
+                : null,
+          ),
+        ),
+        const SizedBox(height: 12),
 
         // Category Filter Chips
         SingleChildScrollView(
@@ -91,7 +149,9 @@ class _SchemesScreenState extends State<SchemesScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Showing ${filtered.length} scheme${filtered.length == 1 ? '' : 's'} in $_selectedCategory',
+          q.isEmpty
+              ? 'Showing ${filtered.length} scheme${filtered.length == 1 ? '' : 's'} in $_selectedCategory'
+              : 'Found ${filtered.length} matching result${filtered.length == 1 ? '' : 's'} for "${_query.trim()}"',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 10),
@@ -102,10 +162,27 @@ class _SchemesScreenState extends State<SchemesScreen> {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  Icon(Icons.filter_list_off_rounded,
-                      size: 36, color: colorScheme.onSurfaceVariant),
-                  const SizedBox(height: 8),
-                  const Text('No sample schemes found in this category.'),
+                  Icon(Icons.search_off_rounded,
+                      size: 40, color: colorScheme.onSurfaceVariant),
+                  const SizedBox(height: 10),
+                  Text(
+                    'No schemes found',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    q.isEmpty
+                        ? 'No sample schemes found in $_selectedCategory.'
+                        : 'No government schemes match "${_query.trim()}". Try another keyword.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: _clearFilters,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Reset Search & Filters'),
+                  ),
                 ],
               ),
             ),
