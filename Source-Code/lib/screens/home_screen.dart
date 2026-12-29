@@ -14,6 +14,8 @@ class HomeScreen extends StatefulWidget {
     required this.compareIds,
     required this.onToggleCompare,
     required this.onNavigateToTab,
+    this.savedIds = const {},
+    this.onToggleSave,
     this.profile = const CitizenProfile(),
     this.onViewDetails,
     this.onOpenEligibility,
@@ -21,7 +23,9 @@ class HomeScreen extends StatefulWidget {
 
   final List<GovernmentScheme> schemes;
   final Set<String> compareIds;
+  final Set<String> savedIds;
   final ValueChanged<String> onToggleCompare;
+  final ValueChanged<String>? onToggleSave;
   final ValueChanged<int> onNavigateToTab;
   final CitizenProfile profile;
   final ValueChanged<GovernmentScheme>? onViewDetails;
@@ -346,7 +350,11 @@ class _HomeScreenState extends State<HomeScreen> {
             (scheme) => SchemeCard(
               scheme: scheme,
               isComparing: widget.compareIds.contains(scheme.id),
+              isSaved: widget.savedIds.contains(scheme.id),
               onToggleCompare: () => widget.onToggleCompare(scheme.id),
+              onToggleSave: widget.onToggleSave != null
+                  ? () => widget.onToggleSave!(scheme.id)
+                  : null,
               onViewDetails: widget.onViewDetails != null
                   ? () => widget.onViewDetails!(scheme)
                   : null,

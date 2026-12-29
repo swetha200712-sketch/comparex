@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_constants.dart';
 import '../data/schemes_data.dart';
 import '../models/scheme.dart';
+import '../services/local_storage_service.dart';
 import 'compare_screen.dart';
 import 'eligibility_screen.dart';
 import 'home_screen.dart';
@@ -22,8 +23,22 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   final Set<String> _compareIds = {'pm-jay', 'pmay'};
-  final Set<String> _savedIds = {'pm-jay'};
+  Set<String> _savedIds = {'pm-jay'};
   CitizenProfile _profile = const CitizenProfile();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedSchemes();
+  }
+
+  Future<void> _loadSavedSchemes() async {
+    final loaded = await LocalStorageService.loadSavedSchemes(
+      fallback: const {'pm-jay'},
+    );
+    if (!mounted) return;
+    setState(() => _savedIds = loaded);
+  }
 
   void _updateProfile(CitizenProfile updated) {
     setState(() => _profile = updated);
@@ -47,6 +62,7 @@ class _HomeShellState extends State<HomeShell> {
         _savedIds.add(id);
       }
     });
+    LocalStorageService.saveSchemes(_savedIds);
   }
 
   void _openPersonalInfoForm() {
@@ -101,7 +117,9 @@ class _HomeShellState extends State<HomeShell> {
       HomeScreen(
         schemes: kGovernmentSchemes,
         compareIds: _compareIds,
+        savedIds: _savedIds,
         onToggleCompare: _toggleCompare,
+        onToggleSave: _toggleSave,
         onNavigateToTab: _navigateToTab,
         profile: _profile,
         onViewDetails: _showSchemeDetails,
@@ -128,6 +146,7 @@ class _HomeShellState extends State<HomeShell> {
         onToggleCompare: _toggleCompare,
         onToggleSave: _toggleSave,
         onBrowseSchemes: () => _navigateToTab(1),
+        onViewDetails: _showSchemeDetails,
       ),
       ProfileScreen(
         profile: _profile,

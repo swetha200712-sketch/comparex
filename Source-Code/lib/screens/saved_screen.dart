@@ -11,6 +11,7 @@ class SavedScreen extends StatelessWidget {
     required this.onToggleCompare,
     required this.onToggleSave,
     required this.onBrowseSchemes,
+    this.onViewDetails,
   });
 
   final List<GovernmentScheme> savedSchemes;
@@ -18,6 +19,7 @@ class SavedScreen extends StatelessWidget {
   final ValueChanged<String> onToggleCompare;
   final ValueChanged<String> onToggleSave;
   final VoidCallback onBrowseSchemes;
+  final ValueChanged<GovernmentScheme>? onViewDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +80,7 @@ class SavedScreen extends StatelessWidget {
             isSaved: true,
             onToggleCompare: () => onToggleCompare(scheme.id),
             onToggleSave: () => onToggleSave(scheme.id),
+            onViewDetails: onViewDetails != null ? () => onViewDetails!(scheme) : null,
           ),
         ),
       ],
