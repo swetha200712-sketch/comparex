@@ -28,12 +28,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Ensure Android launcher icon & Gradle wrapper exist
+      - name: Generate matching Android config for this Flutter SDK
         working-directory: Source-Code
         run: |
-          if [ ! -f android/gradlew ]; then
-            flutter create --platforms=android --org com.swetha --project-name comparex --no-overwrite .
-          fi
+          rm -rf android
+          flutter create --platforms=android --org com.swetha --project-name comparex .
+          sed -i 's/android:label="comparex"/android:label="CompareX"/g' android/app/src/main/AndroidManifest.xml
+          cat android/app/src/main/AndroidManifest.xml | grep label
 
       - name: Get dependencies
         working-directory: Source-Code
