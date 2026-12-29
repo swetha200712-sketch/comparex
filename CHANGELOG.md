@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8437912] - 2026-12-29 13:07:00 IST
+
+- **Progression**: `1d69dc5` --> `e6bb8bf` --> `8437912`
+- **Old Commit Hash**: `1d69dc5`
+- **New Commit Hash**: `8437912`
+- **Timestamp (IST)**: `2026-12-29 13:07:00 IST`
+- **Commit Message**: `feat(recommended): add recommended schemes section with match reasons`
+
+### Progression Summary
+Added a **Recommended for You** section on `HomeScreen` (`home_screen.dart`) powered by `EligibilityService`, displaying up to 3 schemes matching the user's entered profile details along with the exact match reason and a **View Details** button.
+Wired the live `CitizenProfile` from `HomeShell` (`home_shell.dart`) into `HomeScreen` and fixed quick-action tab indices so Compare (`2`), Saved (`3`), and Eligibility open their correct views.
+Added a matching **Recommended for You** card section to the web preview Home screen (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [1d69dc5] - 2026-12-29 13:05:00 IST
 
 - **Progression**: `d7c7422` --> `1b22e79` --> `1d69dc5`
