@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [80c802b] - 2026-12-29 13:29:00 IST
+
+- **Progression**: `82f0108` --> `2dabbb9` --> `80c802b`
+- **Old Commit Hash**: `82f0108`
+- **New Commit Hash**: `80c802b`
+- **Timestamp (IST)**: `2026-12-29 13:29:00 IST`
+- **Commit Message**: `feat(notifications): add sample notifications and reminders screen`
+
+### Progression Summary
+Created `NotificationsScreen` (`notifications_screen.dart`) displaying clearly labelled sample saved-scheme updates and application reminders, with tap-to-mark-read, individual dismiss, **Mark read**, and **Clear all** actions.
+Added a notification bell button with unread badge count in the `HomeShell` `AppBar` (`home_shell.dart`).
+Added a matching bell button, unread badge, and Notifications & Reminders modal to the web preview (`index.html`, `app.js`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [82f0108] - 2026-12-29 13:11:30 IST
 
 - **Progression**: `1307b33` --> `b192924` --> `82f0108`
