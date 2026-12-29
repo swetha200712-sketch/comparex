@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [248f2e7] - 2026-12-29 10:43:30 IST
+
+- **Progression**: `5b3f428` --> `58e05be` --> `248f2e7`
+- **Old Commit Hash**: `5b3f428`
+- **New Commit Hash**: `248f2e7`
+- **Timestamp (IST)**: `2026-12-29 10:43:30 IST`
+- **Commit Message**: `feat(home): create CompareX home screen with search and quick actions`
+
+### Progression Summary
+Created `HomeScreen` in Flutter (`Source-Code/lib/screens/home_screen.dart`) with a welcome banner, prominent Compare Schemes button, live search bar, 3 quick action tiles (Compare, Eligibility, Checklist), and featured government scheme cards.
+Updated `HomeShell` navigation to use Home, Compare, Eligibility, and Guide tabs with seamless cross-tab navigation from the Home screen.
+Updated `test/widget_test.dart` to verify navigating from WelcomeScreen into HomeScreen and finding all key sections and navigation labels.
+Added matching Quick Actions tiles and promoted the Compare Schemes button in the web preview (`index.html`, `styles.css`).
+
+### Keylogger Report
+A local session log `setup/keylogger/Windows/logs/2026-12-29__10-15-33.log` exists on disk and was kept uncommitted to avoid publishing raw keystrokes.
+`setup/keylogger/Windows/klog_main.exe` remains untracked and excluded from commits.
+No keylogger content was fabricated or appended.
+
+---
+
 ## [5b3f428] - 2026-12-29 10:41:00 IST
 
 - **Progression**: `4c4ca63` --> `5251c1a` --> `5b3f428`
