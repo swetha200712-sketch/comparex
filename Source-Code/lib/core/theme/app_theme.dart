@@ -105,7 +105,7 @@ class AppTheme {
           color: darkGreen,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: surfaceWhite,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -214,7 +214,7 @@ class AppTheme {
         foregroundColor: Color(0xFFECF7F0),
         surfaceTintColor: Colors.transparent,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: darkSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
