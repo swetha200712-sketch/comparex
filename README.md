@@ -1,31 +1,61 @@
 # CompareX
 
-**Government Scheme & Service Comparison Guide**
+**Government Scheme & Service Comparison Mobile Application**
 
-Citizens need simpler access to accurate details about government scheme comparison. **CompareX** provides a focused, offline-first digital guide with organized scheme information, personalized eligibility checks, calculated benefit estimates, side-by-side comparison, document checklists, and next-step guidance.
+- **App Name**: `CompareX`
+- **Application ID / Package**: `com.swetha.comparex`
+- **Project Location**: `Source-Code/`
 
 ## Features
-- **Explore Schemes**: Search and filter 8 major government schemes by category (Agriculture, Health, Housing, Education & Savings, Business & Credit, Pension & Savings, Energy & Welfare).
-- **Eligibility & Benefit Calculator**: Enter age, income, gender, occupation, location, family size, savings goal, and loan need for instant ranked eligibility matches and estimated benefits.
-- **Side-by-Side Comparison**: Compare up to 3 schemes across benefits, eligibility, processing time, mode, fee, required documents, highlights, limitations, and official portals — with a "Recommended Best Fit" banner, diff highlighter, and print view.
-- **Document Checklist & Next Steps**: Deduplicated document readiness tracker with progress bar and ordered application steps, persisted locally in `localStorage`.
-- **Light & Dark Theme**: Responsive Material 3-inspired UI with mobile bottom navigation and desktop top pills.
+- **Explore Schemes**: Organized cards for government schemes (`PM-KISAN`, `PM-JAY`, `PMAY`, `SSY`, plus 4 more in the web preview).
+- **Compare**: Side-by-side comparison selection (up to 3 schemes).
+- **Eligibility**: Citizen profile & benefit calculator shell (full calculator working in the web preview).
+- **Guide & Checklist**: Expandable next-step guidance with official portal details and helplines.
+- **Material 3 Theme**: Light and dark mode support following system preferences.
 
-## Run Locally
-Open `Source-Code/index.html` directly in a browser, or serve it with Python:
+## Flutter Project Structure (`Source-Code/`)
+```text
+Source-Code/
+├── pubspec.yaml
+├── analysis_options.yaml
+├── android/
+│   ├── build.gradle
+│   ├── settings.gradle
+│   ├── gradle.properties
+│   └── app/
+│       ├── build.gradle                 # applicationId = "com.swetha.comparex"
+│       └── src/main/
+│           ├── AndroidManifest.xml      # label="CompareX", INTERNET permission
+│           ├── kotlin/com/swetha/comparex/MainActivity.kt
+│           └── res/values{,-night}/styles.xml
+├── lib/
+│   ├── main.dart
+│   ├── core/
+│   │   ├── constants/app_constants.dart
+│   │   └── theme/app_theme.dart
+│   ├── models/scheme.dart
+│   ├── data/schemes_data.dart
+│   ├── widgets/scheme_card.dart
+│   └── screens/
+│       ├── home_shell.dart
+│       ├── explore_screen.dart
+│       ├── compare_screen.dart
+│       ├── eligibility_screen.dart
+│       └── guide_screen.dart
+├── test/widget_test.dart
+└── index.html, styles.css, app.js, data/schemes.js  # Instant offline web preview
+```
 
+## Run on Android Emulator (requires Flutter SDK & Android Studio)
+```powershell
+cd Source-Code
+flutter pub get
+flutter run                # Launch on running Android emulator
+```
+
+## Run Web Preview (zero dependencies)
 ```powershell
 cd Source-Code
 python -m http.server 8080
 ```
-
-Then visit `http://localhost:8080`.
-
-## Project Structure
-- `Source-Code/` — CompareX web app (`index.html`, `styles.css`, `app.js`, `data/schemes.js`)
-- `IMPLEMENTATION_PLAN.md` — Architecture, tool audit, and verification plan
-- `CHANGELOG.md` — Commit-by-commit progression history
-- `setup/` — Agent skills and keylogger utilities
-
-## Disclaimer
-CompareX provides organized educational reference data. Always verify final eligibility, interest rates, deadlines, and rules on the official `.gov.in` portal before applying.
+Then open `http://localhost:8080`.
